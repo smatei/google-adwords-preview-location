@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-21S622PTPX"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-21S622PTPX');
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="google-site-verification" content="VDqL2HTeMZNwXt_GXuzHxS-8JQHr82IRVIb0xaKKIYo" />
+    <title>Google UULE formats: w+, a+ and j+ explained</title>
+    <meta name="description" content="Understand Google UULE w+ canonical names, a+ latitude and longitude, and the j+ JSON format. Decode and encode examples in JavaScript, Java and Python." />
+    <link rel="canonical" href="https://smatei.github.io/google-adwords-preview-location/uule-formats/" />
+    <link rel="icon" href="/google-adwords-preview-location/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/google-adwords-preview-location/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/google-adwords-preview-location/apple-touch-icon.png" />
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; color: #202124; background: #fff; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.65; }
+      main { max-width: 1040px; margin: 0 auto; padding: 1rem 1.25rem 3rem; }
+      nav.top-nav { margin-bottom: 2rem; }
+      a { color: #0066cc; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .sep { margin: 0 .5rem; color: #666; }
+      h1 { line-height: 1.2; margin-bottom: .5rem; }
+      h2 { margin-top: 2.5rem; padding-top: .5rem; scroll-margin-top: 1rem; }
+      h3 { margin-top: 1.75rem; scroll-margin-top: 1rem; }
+      .lead { font-size: 1.15rem; max-width: 900px; }
+      .note { padding: 1rem 1.25rem; border-left: 4px solid #0066cc; background: #f5f9ff; }
+      table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+      th, td { border: 1px solid #ddd; padding: .65rem; text-align: left; vertical-align: top; }
+      th { background: #f2f2f2; }
+      code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; background: #f2f2f2; padding: .1rem .25rem; border-radius: .25rem; overflow-wrap: anywhere; }
+      pre { padding: 1rem; background: #f6f8fa; border: 1px solid #e1e4e8; border-radius: .35rem; overflow-x: auto; line-height: 1.5; }
+      pre code { padding: 0; background: none; border-radius: 0; overflow-wrap: normal; }
+      .value { display: block; margin: .75rem 0; }
+      figure { margin: 1.5rem 0; }
+      figure img { display: block; width: 100%; height: auto; border: 1px solid #d7dce2; border-radius: .35rem; }
+      figcaption { margin-top: .65rem; color: #666; font-size: .9rem; }
+      .generator { margin: 1.5rem 0; padding: 1.25rem; border: 1px solid #d7dce2; border-radius: .4rem; background: #fafbfc; }
+      .generator label { display: block; margin: .75rem 0 .3rem; font-weight: 600; }
+      .generator input, .generator select { width: 100%; padding: .55rem .65rem; border: 1px solid #aeb6bf; border-radius: .25rem; font: inherit; background: #fff; }
+      .generator input[readonly] { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .9rem; }
+      .generator .hint { color: #666; font-size: .9rem; }
+      .generator output { display: block; margin-top: .75rem; overflow-wrap: anywhere; }
+      .generator .error { color: #b3261e; }
+      .code-examples { margin-top: 1.5rem; }
+      .code-tabs { display: flex; gap: .5rem; overflow-x: auto; padding: .35rem .35rem 0; border-bottom: 1px solid #d7dce2; }
+      .code-tabs button { padding: .65rem 1.15rem; border: 1px solid transparent; border-bottom: 0; border-radius: .35rem .35rem 0 0; color: #42464d; background: transparent; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
+      .code-tabs button:hover { color: #0066cc; background: #f5f9ff; }
+      .code-tabs button:focus-visible, .copy-code:focus-visible { outline: 3px solid #0066cc; outline-offset: -3px; }
+      .code-tabs button[aria-selected="true"] { color: #0052a3; border-color: #d7dce2; background: #f6f8fa; box-shadow: inset 0 3px #0066cc; }
+      .code-tabs[hidden] { display: none; }
+      .code-panel { position: relative; }
+      .code-panel[hidden] { display: none; }
+      .code-panel pre { margin-top: 0; border-top-left-radius: 0; }
+      .code-panel h4 { margin: 0; padding-top: 1rem; font-size: 1rem; }
+      .code-tabs:not([hidden]) + .code-panel h4 { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+      .format-examples { margin-top: 2rem; }
+      .copy-code { position: absolute; top: .65rem; right: .65rem; padding: .4rem .7rem; border: 1px solid #b9c2cc; border-radius: .25rem; color: #202124; background: #fff; font: inherit; font-size: .85rem; cursor: pointer; }
+      .copy-code:hover { background: #eef4ff; }
+      .copy-code[hidden] { display: none; }
+      .disclaimer { color: #666; font-size: .9rem; margin-top: 2rem; }
+      @media (max-width: 650px) { .table-scroll { overflow-x: auto; } table { min-width: 650px; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="/google-adwords-preview-location/">Home</a>
+        <span class="sep">&middot;</span>
+        <a href="/google-adwords-preview-location/countries/">All countries</a>
+        <span class="sep">&middot;</span>
+        <a href="/google-adwords-preview-location/uule-formats/" aria-current="page">UULE formats</a>
+        <span class="sep">&middot;</span>
+        <a href="https://github.com/smatei/google-adwords-preview-location" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+
+      <h1>Google UULE formats: w+, a+ and j+</h1>
+      <p class="lead">Google uses several location encodings with the <code>UULE</code> cookie and the <code>uule</code> search parameter. This guide distinguishes the two observed <code>w+</code> variants and shows the text-based <code>a+</code> and JSON-based <code>j+</code> formats.</p>
+      <p><a href="#w">w+ location variants</a> &middot; <a href="#a">a+ coordinates</a> &middot; <a href="#j">j+ JSON</a>. Each section includes JavaScript, Java and Python examples.</p>
+
+      <aside class="note">
+        <strong>These formats are reverse-engineered, not a documented public API.</strong> Field names, meanings and acceptance can change. Prefer the <code>w+</code> values produced by Google's Ad Preview Tool for Google Ads locations. Treat the descriptions below as observations, not a compatibility guarantee.
+      </aside>
+
+      <h2 id="comparison">Quick comparison</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Prefix / variant</th><th>Location input</th><th>Decoded representation</th><th>Observed use</th></tr></thead>
+          <tbody>
+            <tr><td><code>w+</code><br />opaque location key</td><td>Google Ads geotarget identified by an opaque key</td><td>Binary protocol-buffer-like message; field <code>10</code> contains a location key, not readable canonical-name text</td><td>Returned by Google's Ad Preview Tool and collected by this project; used in Google Search URLs</td></tr>
+            <tr><td><code>w+</code><br />canonical name</td><td>Readable canonical name, for example <code>London,England,United Kingdom</code></td><td>Binary protocol-buffer-like message; field <code>4</code> contains the canonical-name text</td><td>Historical variant documented by Valentin Pletzer; accepted in the tested Google Search URLs</td></tr>
+            <tr><td><code>a+</code></td><td>Latitude, longitude, timestamp and radius</td><td>Text with <code>key:value</code> fields</td><td>Geolocation cookie; historically also accepted in URLs</td></tr>
+            <tr><td><code>j+</code></td><td>Coordinates and related fields in a positional array</td><td>JSON array</td><td>Observed in the <code>UULE</code> cookie after using Chrome DevTools Sensors</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The leading character identifies the representation. The literal <code>+</code> separates it from the encoded payload. In the examples below, keep this separator as a literal <code>+</code> in the search URL and encode only the Base64 payload: <code>+</code> and <code>/</code> become <code>-</code> and <code>_</code>, while Base64 padding <code>=</code> becomes <code>%3D</code>. This matches Valentin's encoder.</p>
+
+      <h2 id="w">1. <code>w+</code>: opaque location keys and canonical names</h2>
+      <h3 id="w-opaque">The opaque-key variant returned by the Ad Preview Tool</h3>
+      <p>This is the variant collected by the <a href="/google-adwords-preview-location/">location directory</a>. For the Google Ads geotarget <code>1006886</code>, whose canonical name is <code>London,England,United Kingdom</code>, the Ad Preview Tool returned:</p>
+      <code class="value">w+CAIQIFISCXXeIa8LoNhHEZkq1d1aOpZS</code>
+      <p>The URL-safe Base64 payload decodes to binary data. Its outer fields are <code>1: 2</code>, <code>2: 32</code>, and field <code>10</code> containing an opaque location key. The canonical-name text is not stored in this value:</p>
+      <pre><code>08 02 10 20 52 12 09 75 de 21 af 0b a0 d8 47 11 99 2a d5 dd 5a 3a 96 52</code></pre>
+      <p>The opaque-key variant appears to be the modern counterpart of the canonical-name variant below, much as the observed <code>j+</code> JSON cookie is the modern counterpart of text-based <code>a+</code>. This is an interpretation of observed values, not a confirmed Google migration or a guarantee that one variant has replaced the other.</p>
+      <h3 id="w-canonical">The canonical-name variant</h3>
+      <p>The older canonical-name encoding starts with the same field values <code>1: 2</code> and <code>2: 32</code>, but puts the readable canonical name in field <code>4</code> instead of an opaque key in field <code>10</code>. The generator below implements this variant, which is distinct from the Ad Preview Tool value for the same geotarget.</p>
+      <p>This canonical-name approach was documented by <a href="https://valentin.app/uule.html" target="_blank" rel="noopener">Valentin Pletzer</a> alongside the <code>a+</code> format. It encodes the location as human-readable text, so the resulting UULE can be constructed without access to Google's internal location keys.</p>
+      <p><strong>Recommended approach:</strong> look up the value supplied by Google rather than constructing one yourself. This project stores the Ad Preview Tool result for every active geotarget. No encoding library is needed to use it:</p>
+      <pre><code>const uule = 'w+CAIQIFISCXXeIa8LoNhHEZkq1d1aOpZS';
+const search = new URL('https://www.google.com/search');
+search.searchParams.set('q', 'pizza');
+search.searchParams.set('uule', uule);
+search.searchParams.set('gl', 'gb');
+search.searchParams.set('hl', 'en');
+console.log(search.href);</code></pre>
+
+      <section class="generator" aria-labelledby="w-generator-title">
+        <h3 id="w-generator-title">Try the canonical-name w+ encoding</h3>
+        <p>Enter the comma-separated canonical name. The initial value is London:</p>
+        <form id="w-form">
+          <label for="w-canonical-name">Canonical name</label>
+          <input id="w-canonical-name" name="canonicalName" value="London,England,United Kingdom" placeholder="City,Region,Country" autocomplete="off" required />
+          <p class="hint">Uses the same protocol-buffer fields as Valentin's encoder: <code>role=2</code>, <code>producer=32</code> and <code>canonical_name</code> in field <code>4</code>. The payload keeps Base64 padding; the URL has a literal <code>w+</code> prefix. Values for some locations use opaque keys instead.</p>
+          <label for="w-uule">Encoded UULE</label>
+          <input id="w-uule" type="text" readonly />
+          <label for="w-search-url">Google Search URL</label>
+          <input id="w-search-url" type="text" readonly />
+          <p><a id="w-open-search" href="https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=GB" target="_blank" rel="noopener noreferrer">Open pizza search for this location in a new tab</a></p>
+          <output id="w-status" aria-live="polite"></output>
+        </form>
+        <noscript><p>Enable JavaScript to use the generator. The explanation and code examples remain available without it.</p></noscript>
+      </section>
+
+      <section class="format-examples" aria-labelledby="w-examples-title">
+        <h3 id="w-examples-title">Encode a w+ canonical name</h3>
+        <p>These examples construct the canonical-name variant, not the opaque-key values returned by the Ad Preview Tool. They use UTF-8, a variable-length field size and URL-safe Base64 with padding retained.</p>
+        <div class="code-examples" data-code-examples>
+        <div class="code-tabs" role="tablist" aria-label="Encode a w+ canonical name programming language" hidden>
+          <button id="w-javascript-tab" type="button" role="tab" aria-selected="true" aria-controls="w-javascript-example" tabindex="0">JavaScript</button>
+          <button id="w-java-tab" type="button" role="tab" aria-selected="false" aria-controls="w-java-example" tabindex="-1">Java 17+</button>
+          <button id="w-python-tab" type="button" role="tab" aria-selected="false" aria-controls="w-python-example" tabindex="-1">Python 3</button>
+        </div>
+        <section class="code-panel" id="w-javascript-example" role="tabpanel" aria-labelledby="w-javascript-tab" tabindex="0">
+          <h4>JavaScript</h4>
+          <pre><code>function encodeVarint(value) {
+  const bytes = [];
+  do {
+    let byte = value % 128;
+    value = Math.floor(value / 128);
+    if (value) byte |= 0x80;
+    bytes.push(byte);
+  } while (value);
+  return bytes;
+}
+
+function encodeWUle(canonicalName) {
+  const name = new TextEncoder().encode(canonicalName.trim());
+  if (!name.length) throw new Error('Canonical name is required');
+
+  // Observed fields: role=2, producer=32, field 4=UTF-8 canonical name.
+  const bytes = [
+    0x08, 0x02, 0x10, 0x20, 0x22,
+    ...encodeVarint(name.length),
+    ...name,
+  ];
+  const binary = String.fromCharCode(...bytes);
+  const payload = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_');
+
+  // Keep the w+ separator literal; percent-encode only the payload.
+  return 'w+' + encodeURIComponent(payload);
+}
+
+const uule = encodeWUle('London,England,United Kingdom');
+console.log(uule);
+// w+CAIQICIdTG9uZG9uLEVuZ2xhbmQsVW5pdGVkIEtpbmdkb20%3D
+
+const url = 'https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=GB&amp;uule=' + uule;
+console.log(url);</code></pre>
+          <button class="copy-code" type="button" hidden>Copy code</button>
+        </section>
+        <section class="code-panel" id="w-java-example" role="tabpanel" aria-labelledby="w-java-tab" tabindex="0">
+          <h4>Java 17+</h4>
+          <pre><code>import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+
+public class WUleExample {
+  private static byte[] encodeVarint(int value) {
+    ByteArrayOutputStream output = new ByteArrayOutputStream();
+    do {
+      int current = value % 128;
+      value /= 128;
+      if (value != 0) current |= 0x80;
+      output.write(current);
+    } while (value != 0);
+    return output.toByteArray();
+  }
+
+  public static String encode(String canonicalName) {
+    byte[] name = canonicalName.trim().getBytes(StandardCharsets.UTF_8);
+    if (name.length == 0) throw new IllegalArgumentException("Canonical name is required");
+
+    ByteArrayOutputStream message = new ByteArrayOutputStream();
+    // Observed fields: role=2, producer=32, field 4=UTF-8 canonical name.
+    message.writeBytes(new byte[] {0x08, 0x02, 0x10, 0x20, 0x22});
+    message.writeBytes(encodeVarint(name.length));
+    message.writeBytes(name);
+
+    String payload = Base64.getUrlEncoder().encodeToString(message.toByteArray());
+    return "w+" + payload;
+  }
+
+  public static void main(String[] args) {
+    String uule = encode("London,England,United Kingdom");
+    System.out.println(uule);
+    // w+CAIQICIdTG9uZG9uLEVuZ2xhbmQsVW5pdGVkIEtpbmdkb20=
+
+    // Base64 URL-safe output contains no literal '+' or '/', so only '=' needs escaping.
+    String url = "https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=GB&amp;uule=" + uule;
+    System.out.println(url.replace("=", "%3D"));
+  }
+}</code></pre>
+          <button class="copy-code" type="button" hidden>Copy code</button>
+        </section>
+        <section class="code-panel" id="w-python-example" role="tabpanel" aria-labelledby="w-python-tab" tabindex="0">
+          <h4>Python 3</h4>
+          <pre><code>import base64
+
+
+def encode_varint(value):
+    encoded = bytearray()
+    while True:
+        byte = value % 128
+        value //= 128
+        if value:
+            byte |= 0x80
+        encoded.append(byte)
+        if not value:
+            return encoded
+
+
+def encode_w_uule(canonical_name):
+    name = canonical_name.strip().encode("utf-8")
+    if not name:
+        raise ValueError("Canonical name is required")
+
+    # Observed fields: role=2, producer=32, field 4=UTF-8 canonical name.
+    message = bytes([0x08, 0x02, 0x10, 0x20, 0x22])
+    message += encode_varint(len(name)) + name
+    payload = base64.urlsafe_b64encode(message).decode("ascii")
+    return f"w+{payload}"
+
+
+uule = encode_w_uule("London,England,United Kingdom")
+print(uule)
+# w+CAIQICIdTG9uZG9uLEVuZ2xhbmQsVW5pdGVkIEtpbmdkb20=
+
+# URL-safe Base64 has no literal '+' or '/'; percent-encode '=' padding.
+url = "https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=GB&amp;uule=" + uule.replace("=", "%3D")
+print(url)</code></pre>
+          <button class="copy-code" type="button" hidden>Copy code</button>
+        </section>
+        </div>
+      </section>
+      <noscript><p>All encode a w+ canonical name language examples are shown because JavaScript is disabled.</p></noscript>
+
+      <template id="sensors-controls">
+        <label data-label="preset">Sensors location</label>
+        <select name="preset" data-preset-select>
+          <option value="london">London</option>
+          <option value="berlin">Berlin</option>
+          <option value="mountain-view">Mountain View</option>
+          <option value="mumbai">Mumbai</option>
+          <option value="san-francisco">San Francisco</option>
+          <option value="sao-paulo">São Paulo</option>
+          <option value="tokyo">Tokyo</option>
+          <option value="other">Other…</option>
+        </select>
+        <label data-label="timezone">Timezone ID</label>
+        <input name="timezone" type="text" required spellcheck="false" autocomplete="off" />
+        <label data-label="locale">Locale</label>
+        <input name="locale" type="text" required spellcheck="false" autocomplete="off" placeholder="en-GB" />
+        <label data-label="accuracy">Sensors accuracy</label>
+        <input name="accuracy" type="number" value="150" min="0" step="any" required />
+        <p class="hint">Preset values match Chrome DevTools Sensors. Timezone and accuracy are Sensors settings, not fields in the observed UULE payloads. Locale sets <code>hl</code> (language) and <code>gl</code> (country) in the generated search URL.</p>
+      </template>
+
+      <h2 id="a">2. <code>a+</code>: text-based latitude and longitude</h2>
+      <p>The <code>a+</code> format was documented by <a href="https://valentin.app/uule.html" target="_blank" rel="noopener">Valentin Pletzer</a> in connection with Google's geolocation cookie. After the prefix, standard Base64 encodes a readable text payload:</p>
+      <pre><code>role:1
+producer:12
+provenance:6
+timestamp:1796391944710000
+latlng{
+latitude_e7:515073510
+longitude_e7:-1277580
+}
+radius:93000</code></pre>
+      <p>Latitude and longitude use <strong>E7 integers</strong>: decimal degrees multiplied by 10,000,000. Thus <code>515073510</code> and <code>-1277580</code> correspond to <code>51.507351, -0.127758</code>, the coordinates used for London in the Sensors example. <code>Math.round()</code> avoids adding floating-point artifacts during conversion.</p>
+      <p>In the documented text representation, <code>timestamp</code> is Unix time in microseconds. The sample uses <code>1796391944710000</code>, the observed London JSON value. Its relation to the actual acquisition time is not validated here. The other numeric fields are copied from an observed browser value; their semantics and the scale of <code>radius</code> are not officially documented.</p>
+      <p>This format historically appeared in cookies and was also accepted as a search URL parameter. That acceptance is not guaranteed today; test it for your use case. The examples below generate a fresh timestamp and the same payload shape.</p>
+
+      <section class="generator" aria-labelledby="a-generator-title">
+        <h3 id="a-generator-title">Try the a+ coordinate encoding</h3>
+        <p>Select a Chrome Sensors preset or choose <strong>Other…</strong> for a custom location. All values remain editable. London is pre-filled:</p>
+        <form class="coordinate-form" data-format="a">
+          <label for="a-latitude">Latitude (-90 to 90)</label>
+          <input id="a-latitude" name="latitude" type="number" value="51.507351" min="-90" max="90" step="any" required />
+          <label for="a-longitude">Longitude (-180 to 180)</label>
+          <input id="a-longitude" name="longitude" type="number" value="-0.127758" min="-180" max="180" step="any" required />
+          <label for="a-radius">Radius</label>
+          <input id="a-radius" name="radius" type="number" value="93000" min="0" step="1" required />
+          <p class="hint">The timestamp is refreshed on every edit. The role, producer and provenance fields use the observed values <code>1</code>, <code>12</code> and <code>6</code>.</p>
+          <label for="a-uule">Encoded UULE</label>
+          <input id="a-uule" type="text" readonly />
+          <label for="a-search-url">Google Search URL</label>
+          <input id="a-search-url" type="text" readonly />
+          <p><a id="a-open-search" href="https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=GB" target="_blank" rel="noopener noreferrer">Open pizza search for these coordinates in a new tab</a></p>
+          <output id="a-status" aria-live="polite"></output>
+        </form>
+      </section>
+
+      <section class="format-examples" aria-labelledby="a-examples-title">
+        <h3 id="a-examples-title">Encode and decode a+</h3>
+        <p>Each example generates a London value with a fresh microsecond timestamp, decodes it, and builds a search URL. The generated values demonstrate the observed wire format; they are not an official Google API.</p>
+        <div class="code-examples" data-code-examples>
+        <div class="code-tabs" role="tablist" aria-label="Encode and decode a+ programming language" hidden>
+          <button id="a-javascript-tab" type="button" role="tab" aria-selected="true" aria-controls="a-javascript-example" tabindex="0">JavaScript</button>
+          <button id="a-java-tab" type="button" role="tab" aria-selected="false" aria-controls="a-java-example" tabindex="-1">Java 17+</button>
+          <button id="a-python-tab" type="button" role="tab" aria-selected="false" aria-controls="a-python-example" tabindex="-1">Python 3</button>
+        </div>
+        <section class="code-panel" id="a-javascript-example" role="tabpanel" aria-labelledby="a-javascript-tab" tabindex="0">
+          <h4>JavaScript</h4>
+          <pre><code>const textEncoder = new TextEncoder();
+const textDecoder = new TextDecoder();
+
+function encodeAUle(latitude, longitude, radius = 93000) {
+  const latitudeE7 = Math.round(latitude * 1e7);
+  const longitudeE7 = Math.round(longitude * 1e7);
+  const timestamp = Date.now() * 1000;
+  const text = `role:1
+producer:12
+provenance:6
+timestamp:${timestamp}
+latlng{
+latitude_e7:${latitudeE7}
+longitude_e7:${longitudeE7}
+}
+radius:${radius}`;
+
+  const bytes = textEncoder.encode(text);
+  const binary = Array.from(bytes, byte =&gt; String.fromCharCode(byte)).join('');
+  const payload = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_');
+  return 'a+' + encodeURIComponent(payload);
+}
+
+function decodeAUle(uule) {
+  if (!uule.startsWith('a+')) throw new Error('Expected an a+ UULE');
+  const payload = decodeURIComponent(uule.slice(2)).replace(/-/g, '+').replace(/_/g, '/');
+  const bytes = Uint8Array.from(atob(payload), char =&gt; char.charCodeAt(0));
+  return textDecoder.decode(bytes);
+}
+
+const uule = encodeAUle(51.507351, -0.127758);
+console.log(uule);
+console.log(decodeAUle(uule));
+console.log('https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=GB&amp;uule=' + uule);
+
+// JavaScript Number safely represents current microsecond timestamps.
+// Use BigInt if values could exceed Number.MAX_SAFE_INTEGER.</code></pre>
+          <button class="copy-code" type="button" hidden>Copy code</button>
+        </section>
+        <section class="code-panel" id="a-java-example" role="tabpanel" aria-labelledby="a-java-tab" tabindex="0">
+          <h4>Java 17+</h4>
+          <pre><code>import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.Base64;
+
+public class AUleExample {
+  public static String encode(double latitude, double longitude, long radius) {
+    long latitudeE7 = Math.round(latitude * 10_000_000);
+    long longitudeE7 = Math.round(longitude * 10_000_000);
+    Instant now = Instant.now();
+    long timestamp = now.getEpochSecond() * 1_000_000 + now.getNano() / 1000;
+
+    String payload = "role:1\nproducer:12\nprovenance:6\n"
+        + "timestamp:" + timestamp + "\nlatlng{\n"
+        + "latitude_e7:" + latitudeE7 + "\n"
+        + "longitude_e7:" + longitudeE7 + "\n}\nradius:" + radius;
+    return "a+" + Base64.getUrlEncoder().encodeToString(
+        payload.getBytes(StandardCharsets.UTF_8));
+  }
+
+  public static String decode(String uule) {
+    if (!uule.startsWith("a+")) throw new IllegalArgumentException("Expected an a+ UULE");
+    byte[] payload = Base64.getUrlDecoder().decode(uule.substring(2));
+    return new String(payload, StandardCharsets.UTF_8);
+  }
+
+  public static void main(String[] args) {
+    String uule = encode(51.507351, -0.127758, 93000);
+    System.out.println(uule);
+    System.out.println(decode(uule));
+
+    String url = "https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=GB&amp;uule=" + uule;
+    System.out.println(url.replace("=", "%3D"));
+  }
+}</code></pre>
+          <button class="copy-code" type="button" hidden>Copy code</button>
+        </section>
+        <section class="code-panel" id="a-python-example" role="tabpanel" aria-labelledby="a-python-tab" tabindex="0">
+          <h4>Python 3</h4>
+          <pre><code>import base64
+import time
+
+
+def encode_a_uule(latitude, longitude, radius=93000):
+    latitude_e7 = round(latitude * 10_000_000)
+    longitude_e7 = round(longitude * 10_000_000)
+    timestamp = time.time_ns() // 1000
+    payload = (
+        "role:1\nproducer:12\nprovenance:6\n"
+        f"timestamp:{timestamp}\nlatlng{{\n"
+        f"latitude_e7:{latitude_e7}\n"
+        f"longitude_e7:{longitude_e7}\n}}\n"
+        f"radius:{radius}"
+    )
+    encoded = base64.urlsafe_b64encode(payload.encode("utf-8")).decode("ascii")
+    return f"a+{encoded}"
+
+
+def decode_a_uule(uule):
+    if not uule.startswith("a+"):
+        raise ValueError("Expected an a+ UULE")
+    encoded = uule[2:]
+    raw = base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4))
+    return raw.decode("utf-8")
+
+
+uule = encode_a_uule(51.507351, -0.127758)
+print(uule)
+print(decode_a_uule(uule))
+url = "https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=GB&amp;uule=" + uule.replace("=", "%3D")
+print(url)</code></pre>
+          <button class="copy-code" type="button" hidden>Copy code</button>
+        </section>
+        </div>
+      </section>
+      <noscript><p>All encode and decode a+ language examples are shown because JavaScript is disabled.</p></noscript>
+
+      <h2 id="j">3. <code>j+</code>: a JSON array</h2>
+      <p>A newer value observed in Chrome's <code>UULE</code> cookie after setting London in DevTools Sensors starts with <code>j+</code>:</p>
+      <code class="value">j+WzEsMTIsMTc5NjM5MTk0NDcxMDAwMCxudWxsLFs1MTUwNzM1MTAsLTEyNzc1ODBdLG51bGwsOTMwMDAsbnVsbCw2XQ==</code>
+      <figure>
+        <a href="uule-j-sensors.png" target="_blank" rel="noopener">
+          <img src="uule-j-sensors.png" width="1893" height="1023" loading="lazy" alt="Google pizza search with Chrome DevTools open: Sensors is set to London at latitude 51.507351 and longitude -0.127758, and the Network cookie headers show the highlighted UULE value beginning with j+." />
+        </a>
+        <figcaption>Chrome DevTools Sensors set to London (51.507351, -0.127758), with the <code>UULE=j+...</code> cookie highlighted in the Network headers. Select the image to open it at full size.</figcaption>
+      </figure>
+      <p>After the prefix, standard Base64 decodes directly to UTF-8 JSON:</p>
+      <pre><code>[
+  1,
+  12,
+  1796391944710000,
+  null,
+  [515073510, -1277580],
+  null,
+  93000,
+  null,
+  6
+]</code></pre>
+      <p>The coordinates match the <code>a+</code> example. Based on the values shared with that representation, the array can be interpreted <strong>provisionally</strong> as:</p>
+      <ol>
+        <li>role-like value: <code>1</code>;</li>
+        <li>producer-like value: <code>12</code>;</li>
+        <li>microsecond timestamp;</li>
+        <li>unknown, <code>null</code>;</li>
+        <li><code>[latitude_e7, longitude_e7]</code>;</li>
+        <li>unknown, <code>null</code>;</li>
+        <li>radius-like value: <code>93000</code>;</li>
+        <li>unknown, <code>null</code>;</li>
+        <li>provenance-like value: <code>6</code>.</li>
+      </ol>
+      <p>The observation supports saying that Sensors produced <code>j+</code> in this browser session. It does <strong>not</strong> establish that Google has universally replaced <code>a+</code>, that every field position is stable, or that a manually constructed <code>j+</code> value is accepted in a search URL. Prefer copying the cookie generated by your browser when inspecting this format.</p>
+
+      <section class="generator" aria-labelledby="j-generator-title">
+        <h3 id="j-generator-title">Try the j+ coordinate encoding</h3>
+        <p>Select a Chrome Sensors preset or choose <strong>Other…</strong> for a custom location. All values remain editable. London is pre-filled:</p>
+        <form class="coordinate-form" data-format="j">
+          <label for="j-latitude">Latitude (-90 to 90)</label>
+          <input id="j-latitude" name="latitude" type="number" value="51.507351" min="-90" max="90" step="any" required />
+          <label for="j-longitude">Longitude (-180 to 180)</label>
+          <input id="j-longitude" name="longitude" type="number" value="-0.127758" min="-180" max="180" step="any" required />
+          <label for="j-radius">Radius-like field</label>
+          <input id="j-radius" name="radius" type="number" value="93000" min="0" step="1" required />
+          <p class="hint">The timestamp is refreshed on every edit. The array preserves the observed positional values and <code>null</code> fields. URL acceptance of a generated <code>j+</code> value is not guaranteed.</p>
+          <label for="j-uule">Encoded UULE</label>
+          <input id="j-uule" type="text" readonly />
+          <label for="j-search-url">Google Search URL</label>
+          <input id="j-search-url" type="text" readonly />
+          <p><a id="j-open-search" href="https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=GB" target="_blank" rel="noopener noreferrer">Open pizza search for these coordinates in a new tab</a></p>
+          <output id="j-status" aria-live="polite"></output>
+        </form>
+      </section>
+
+      <section class="format-examples" aria-labelledby="j-examples-title">
+        <h3 id="j-examples-title">Encode and decode j+</h3>
+        <p>These examples reproduce the positional JSON array observed in Chrome Sensors. Field meanings and URL acceptance are not guaranteed by an official schema.</p>
+        <div class="code-examples" data-code-examples>
+        <div class="code-tabs" role="tablist" aria-label="Encode and decode j+ programming language" hidden>
+          <button id="j-javascript-tab" type="button" role="tab" aria-selected="true" aria-controls="j-javascript-example" tabindex="0">JavaScript</button>
+          <button id="j-java-tab" type="button" role="tab" aria-selected="false" aria-controls="j-java-example" tabindex="-1">Java 17+</button>
+          <button id="j-python-tab" type="button" role="tab" aria-selected="false" aria-controls="j-python-example" tabindex="-1">Python 3</button>
+        </div>
+        <section class="code-panel" id="j-javascript-example" role="tabpanel" aria-labelledby="j-javascript-tab" tabindex="0">
+          <h4>JavaScript</h4>
+          <pre><code>const textEncoder = new TextEncoder();
+const textDecoder = new TextDecoder();
+
+function encodeJUle(latitude, longitude, radius = 93000) {
+  const latitudeE7 = Math.round(latitude * 1e7);
+  const longitudeE7 = Math.round(longitude * 1e7);
+  const timestamp = Date.now() * 1000;
+  const json = JSON.stringify([
+    1, 12, timestamp, null,
+    [latitudeE7, longitudeE7],
+    null, radius, null, 6,
+  ]);
+
+  const bytes = textEncoder.encode(json);
+  const binary = Array.from(bytes, byte =&gt; String.fromCharCode(byte)).join('');
+  const payload = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_');
+  return 'j+' + encodeURIComponent(payload);
+}
+
+function decodeJUle(uule) {
+  if (!uule.startsWith('j+')) throw new Error('Expected a j+ UULE');
+  const payload = decodeURIComponent(uule.slice(2)).replace(/-/g, '+').replace(/_/g, '/');
+  const bytes = Uint8Array.from(atob(payload), char =&gt; char.charCodeAt(0));
+  return JSON.parse(textDecoder.decode(bytes));
+}
+
+const uule = encodeJUle(51.507351, -0.127758);
+console.log(uule);
+console.log(decodeJUle(uule));
+console.log('https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=GB&amp;uule=' + uule);
+
+// Use BigInt for timestamps beyond Number.MAX_SAFE_INTEGER.</code></pre>
+          <button class="copy-code" type="button" hidden>Copy code</button>
+        </section>
+        <section class="code-panel" id="j-java-example" role="tabpanel" aria-labelledby="j-java-tab" tabindex="0">
+          <h4>Java 17+</h4>
+          <pre><code>import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.Base64;
+
+public class JUleExample {
+  public static String encode(double latitude, double longitude, long radius) {
+    long latitudeE7 = Math.round(latitude * 10_000_000);
+    long longitudeE7 = Math.round(longitude * 10_000_000);
+    Instant now = Instant.now();
+    long timestamp = now.getEpochSecond() * 1_000_000 + now.getNano() / 1000;
+
+    // Numeric values are inserted without quotes; null positions are retained.
+    String payload = "[1,12," + timestamp + ",null,["
+        + latitudeE7 + "," + longitudeE7 + "],null," + radius + ",null,6]";
+    return "j+" + Base64.getUrlEncoder().encodeToString(
+        payload.getBytes(StandardCharsets.UTF_8));
+  }
+
+  public static String decode(String uule) {
+    if (!uule.startsWith("j+")) throw new IllegalArgumentException("Expected a j+ UULE");
+    byte[] payload = Base64.getUrlDecoder().decode(uule.substring(2));
+    return new String(payload, StandardCharsets.UTF_8);
+  }
+
+  public static void main(String[] args) {
+    String uule = encode(51.507351, -0.127758, 93000);
+    System.out.println(uule);
+    System.out.println(decode(uule));
+
+    String url = "https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=GB&amp;uule=" + uule;
+    System.out.println(url.replace("=", "%3D"));
+  }
+}</code></pre>
+          <button class="copy-code" type="button" hidden>Copy code</button>
+        </section>
+        <section class="code-panel" id="j-python-example" role="tabpanel" aria-labelledby="j-python-tab" tabindex="0">
+          <h4>Python 3</h4>
+          <pre><code>import base64
+import json
+import time
+
+
+def encode_j_uule(latitude, longitude, radius=93000):
+    latitude_e7 = round(latitude * 10_000_000)
+    longitude_e7 = round(longitude * 10_000_000)
+    timestamp = time.time_ns() // 1000
+    payload = json.dumps([
+        1, 12, timestamp, None,
+        [latitude_e7, longitude_e7],
+        None, radius, None, 6,
+    ], separators=(",", ":"))
+    encoded = base64.urlsafe_b64encode(payload.encode("utf-8")).decode("ascii")
+    return f"j+{encoded}"
+
+
+def decode_j_uule(uule):
+    if not uule.startswith("j+"):
+        raise ValueError("Expected a j+ UULE")
+    encoded = uule[2:]
+    raw = base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4))
+    return json.loads(raw.decode("utf-8"))
+
+
+uule = encode_j_uule(51.507351, -0.127758)
+print(uule)
+print(decode_j_uule(uule))
+url = "https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=GB&amp;uule=" + uule.replace("=", "%3D")
+print(url)</code></pre>
+          <button class="copy-code" type="button" hidden>Copy code</button>
+        </section>
+        </div>
+      </section>
+      <noscript><p>All encode and decode j+ language examples are shown because JavaScript is disabled.</p></noscript>
+
+      <h2 id="cookie-and-url">Cookie, URL and Chrome Sensors</h2>
+      <h3>Using a value in a Google Search URL</h3>
+      <p>For the literal-prefix form used by Valentin and the generator above, encode the Base64 payload, then append it after the unescaped prefix:</p>
+      <pre><code>const uule = 'w+' + encodeURIComponent(base64urlPayload);
+const url = 'https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=GB&amp;uule=' + uule;
+console.log(url);</code></pre>
+      <p>Alternatively, <code>URLSearchParams</code> encodes the complete value, including the separator: <code>w+</code> becomes <code>w%2B</code>. Both forms are shown in this guide to distinguish the complete-value encoding from Valentin's literal-prefix form. Do not Base64-encode the entire URL or replace the separator with a space.</p>
+      <h3>Using the cookie with Sensors</h3>
+      <ol>
+        <li>Open DevTools &rarr; <strong>More tools</strong> &rarr; <strong>Sensors</strong>.</li>
+        <li>Select a preset location, or choose <strong>Other</strong> and enter latitude, longitude, timezone ID and locale.</li>
+        <li>Reload Google and let it obtain or use location information. Browser permission and existing cookies can affect the result.</li>
+        <li>Inspect the <code>UULE</code> cookie in the Network panel or Application panel. The value may be truncated in the Network cookie preview; use the complete cookie value.</li>
+      </ol>
+      <p>Sensors overrides browser-reported location, timezone and locale. A <code>uule</code> parameter asks Google Search to localize results. They are not equivalent controls. Also keep <code>gl</code> (country), <code>hl</code> (language), timezone, network location and signed-in personalization consistent when comparing local results.</p>
+      <p>In browser JavaScript, reading or writing <code>document.cookie</code> works only if the cookie is available to that origin and is not <code>HttpOnly</code>. A script on this website cannot access cookies belonging to <code>google.com</code>. Setting the Google cookie may require matching its original domain, path and <code>Secure</code> attributes.</p>
+
+      
+      <h2 id="limitations">Practical limitations</h2>
+      <ul>
+        <li>Base64 is an encoding, not encryption; a UULE can expose precise coordinates.</li>
+        <li>A valid-looking value is not proof that every Google endpoint accepts it. Confirm the location displayed by Google before collecting results.</li>
+        <li>Google may use IP location, cookies, account settings and other signals in addition to this parameter.</li>
+        <li>Automated access to Google Search is subject to Google's terms and technical controls. These examples only construct values and URLs.</li>
+        <li>For reproducible tests, retain the complete cookie attributes and record the browser, endpoint and time of observation.</li>
+      </ul>
+
+      <h2 id="references">References and further reading</h2>
+      <ul>
+        <li><a href="https://valentin.app/uule.html" target="_blank" rel="noopener">Valentin Pletzer: Google UULE parameter — a guide to geolocation</a>, including the <code>w+</code> and <code>a+</code> formats.</li>
+        <li><a href="https://developers.google.com/google-ads/api/data/geotargets" target="_blank" rel="noopener">Google Ads geotargets</a>, the official location data.</li>
+        <li><a href="https://developer.chrome.com/docs/devtools/sensors" target="_blank" rel="noopener">Chrome DevTools Sensors documentation</a>.</li>
+        <li><a href="/google-adwords-preview-location/">Browse this project's Google-provided w+ values</a>.</li>
+      </ul>
+      <p class="disclaimer">Independent technical notes, not affiliated with or endorsed by Google. Format observations and examples are provided without a guarantee of continued support by Google.</p>
+    </main>
+    <script>
+      (() => {
+        for (const examplesRoot of document.querySelectorAll('[data-code-examples]')) {
+          const languageTabs = [...examplesRoot.querySelectorAll('[role="tab"]')];
+          const languagePanels = languageTabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+          const tabList = examplesRoot.querySelector('[role="tablist"]');
+
+          function selectLanguage(selectedTab, moveFocus = false) {
+            for (const [index, tab] of languageTabs.entries()) {
+              const selected = tab === selectedTab;
+              tab.setAttribute('aria-selected', String(selected));
+              tab.tabIndex = selected ? 0 : -1;
+              languagePanels[index].hidden = !selected;
+            }
+            if (moveFocus) selectedTab.focus();
+          }
+
+          for (const [index, tab] of languageTabs.entries()) {
+            tab.addEventListener('click', () => selectLanguage(tab));
+            tab.addEventListener('keydown', event => {
+              let nextIndex;
+              if (event.key === 'ArrowRight') nextIndex = (index + 1) % languageTabs.length;
+              else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + languageTabs.length) % languageTabs.length;
+              else if (event.key === 'Home') nextIndex = 0;
+              else if (event.key === 'End') nextIndex = languageTabs.length - 1;
+              else return;
+              event.preventDefault();
+              selectLanguage(languageTabs[nextIndex], true);
+            });
+          }
+          tabList.hidden = false;
+          for (const panel of languagePanels) {
+            panel.removeAttribute('tabindex');
+            const button = panel.querySelector('.copy-code');
+            button.hidden = false;
+            button.setAttribute('aria-label', `Copy ${panel.querySelector('h4').textContent} example`);
+            button.addEventListener('click', async () => {
+              const code = panel.querySelector('pre code').textContent;
+              try {
+                if (navigator.clipboard && window.isSecureContext) {
+                  await navigator.clipboard.writeText(code);
+                } else {
+                  const textarea = document.createElement('textarea');
+                  textarea.value = code;
+                  textarea.style.position = 'fixed';
+                  textarea.style.opacity = '0';
+                  document.body.appendChild(textarea);
+                  textarea.select();
+                  const copied = document.execCommand('copy');
+                  textarea.remove();
+                  if (!copied) throw new Error('Copy was not available');
+                }
+                button.textContent = 'Copied!';
+              } catch {
+                button.textContent = 'Select the code to copy';
+              }
+              clearTimeout(button.copyTimer);
+              button.copyTimer = setTimeout(() => { button.textContent = 'Copy code'; }, 2000);
+            });
+          }
+          const requestedPanel = languagePanels.find(panel => '#' + panel.id === window.location.hash);
+          selectLanguage(requestedPanel ? languageTabs[languagePanels.indexOf(requestedPanel)] : languageTabs[0]);
+        }
+        window.addEventListener('hashchange', () => {
+          const panel = window.location.hash
+            ? document.querySelector('.code-panel[id="' + CSS.escape(window.location.hash.slice(1)) + '"]')
+            : null;
+          if (panel) document.getElementById(panel.getAttribute('aria-labelledby')).click();
+        });
+
+        const form = document.getElementById('w-form');
+        const canonicalInput = document.getElementById('w-canonical-name');
+        const uuleInput = document.getElementById('w-uule');
+        const urlInput = document.getElementById('w-search-url');
+        const searchLink = document.getElementById('w-open-search');
+        const status = document.getElementById('w-status');
+
+        function encodeLength(value) {
+          const bytes = [];
+          do {
+            let byte = value % 128;
+            value = Math.floor(value / 128);
+            if (value) byte |= 0x80;
+            bytes.push(byte);
+          } while (value);
+          return bytes;
+        }
+
+        function encodeWUle(canonicalName) {
+          const name = new TextEncoder().encode(canonicalName);
+          // Observed fields: role=2, producer=32, field 4=UTF-8 canonical name.
+          const bytes = [0x08, 0x02, 0x10, 0x20, 0x22, ...encodeLength(name.length), ...name];
+          const binary = Array.from(bytes, byte => String.fromCharCode(byte)).join('');
+          const base64 = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_');
+          return 'w+' + encodeURIComponent(base64);
+        }
+
+        function updateWUle() {
+          const canonicalName = canonicalInput.value.trim();
+          if (!canonicalName) {
+            uuleInput.value = '';
+            urlInput.value = '';
+            searchLink.removeAttribute('href');
+            searchLink.setAttribute('aria-disabled', 'true');
+            status.textContent = 'Enter a canonical name to generate a search URL.';
+            status.className = 'error';
+            return;
+          }
+          try {
+            const uule = encodeWUle(canonicalName);
+            const url = 'https://www.google.com/search?q=pizza&hl=en&gl=GB&uule=' + uule;
+            uuleInput.value = uule;
+            urlInput.value = url;
+            searchLink.href = url;
+            searchLink.removeAttribute('aria-disabled');
+            status.textContent = 'Generated using the observed canonical-name encoding. Verify the location displayed by Google.';
+            status.className = 'hint';
+          } catch {
+            status.textContent = 'The value could not be encoded. Please try again.';
+            status.className = 'error';
+          }
+        }
+
+        function encodeBase64(payload) {
+          const bytes = new TextEncoder().encode(payload);
+          const binary = Array.from(bytes, byte => String.fromCharCode(byte)).join('');
+          return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_');
+        }
+
+        function encodeAUle(latitudeE7, longitudeE7, radius, timestamp) {
+          const payload = [
+            'role:1',
+            'producer:12',
+            'provenance:6',
+            `timestamp:${timestamp}`,
+            'latlng{',
+            `latitude_e7:${latitudeE7}`,
+            `longitude_e7:${longitudeE7}`,
+            '}',
+            `radius:${radius}`,
+          ].join('\n');
+          return 'a+' + encodeURIComponent(encodeBase64(payload));
+        }
+
+        function encodeJUle(latitudeE7, longitudeE7, radius, timestamp) {
+          const payload = JSON.stringify([1, 12, timestamp, null, [latitudeE7, longitudeE7], null, radius, null, 6]);
+          return 'j+' + encodeURIComponent(encodeBase64(payload));
+        }
+
+        const sensorsPresets = {
+          london: { latitude: '51.507351', longitude: '-0.127758', timezone: 'Europe/London', locale: 'en-GB', accuracy: '150' },
+          berlin: { latitude: '52.520007', longitude: '13.404954', timezone: 'Europe/Berlin', locale: 'de-DE', accuracy: '150' },
+          'mountain-view': { latitude: '37.386052', longitude: '-122.083851', timezone: 'America/Los_Angeles', locale: 'en-US', accuracy: '150' },
+          mumbai: { latitude: '19.075984', longitude: '72.877656', timezone: 'Asia/Kolkata', locale: 'mr-IN', accuracy: '150' },
+          'san-francisco': { latitude: '37.774929', longitude: '-122.419416', timezone: 'America/Los_Angeles', locale: 'en-US', accuracy: '150' },
+          'sao-paulo': { latitude: '-23.55052', longitude: '-46.633309', timezone: 'America/Sao_Paulo', locale: 'pt-BR', accuracy: '150' },
+          tokyo: { latitude: '35.689487', longitude: '139.691706', timezone: 'Asia/Tokyo', locale: 'ja-JP', accuracy: '150' },
+        };
+
+        function updateCoordinateUle(form) {
+          const prefix = form.dataset.format;
+          const uuleInput = document.getElementById(`${prefix}-uule`);
+          const urlInput = document.getElementById(`${prefix}-search-url`);
+          const searchLink = document.getElementById(`${prefix}-open-search`);
+          const status = document.getElementById(`${prefix}-status`);
+          try {
+            if (!form.checkValidity()) throw new Error('Enter valid coordinates, Sensors settings and a non-negative integer radius.');
+            const latitude = Number(form.elements.latitude.value);
+            const longitude = Number(form.elements.longitude.value);
+            const radius = Number(form.elements.radius.value);
+            const accuracy = Number(form.elements.accuracy.value);
+            const timezone = form.elements.timezone.value.trim();
+            const locale = form.elements.locale.value.trim();
+            const localeParts = /^([A-Za-z]{2,3})-([A-Za-z]{2})$/.exec(locale);
+            if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isSafeInteger(radius)) {
+              throw new Error('Enter valid coordinates and a non-negative integer radius.');
+            }
+            if (!timezone || !Number.isFinite(accuracy) || accuracy < 0) {
+              throw new Error('Enter a timezone ID and a non-negative Sensors accuracy.');
+            }
+            if (!localeParts) {
+              throw new Error('Enter a locale with language and country, for example en-GB, de-DE or pt-BR.');
+            }
+            const [, language, country] = localeParts;
+            const latitudeE7 = Math.round(latitude * 1e7);
+            const longitudeE7 = Math.round(longitude * 1e7);
+            const timestamp = Math.floor(Date.now() / 1000) * 1000000;
+            const uule = prefix === 'a'
+              ? encodeAUle(latitudeE7, longitudeE7, radius, timestamp)
+              : encodeJUle(latitudeE7, longitudeE7, radius, timestamp);
+            const url = `https://www.google.com/search?q=pizza&hl=${language}&gl=${country.toUpperCase()}&uule=${uule}`;
+            uuleInput.value = uule;
+            urlInput.value = url;
+            searchLink.href = url;
+            searchLink.removeAttribute('aria-disabled');
+            status.textContent = `Generated with a fresh timestamp; E7 coordinates: ${latitudeE7}, ${longitudeE7}. Sensors: ${timezone}, ${locale}, accuracy ${accuracy}. Verify the location displayed by Google.`;
+            status.className = 'hint';
+          } catch (error) {
+            uuleInput.value = '';
+            urlInput.value = '';
+            searchLink.removeAttribute('href');
+            searchLink.setAttribute('aria-disabled', 'true');
+            status.textContent = error.message;
+            status.className = 'error';
+          }
+        }
+
+        const sensorsControls = document.getElementById('sensors-controls').content;
+        for (const coordinateForm of document.querySelectorAll('.coordinate-form')) {
+          const prefix = coordinateForm.dataset.format;
+          const controls = sensorsControls.cloneNode(true);
+          for (const element of controls.querySelectorAll('[data-label]')) {
+            const field = element.dataset.label;
+            element.id = `${prefix}-${field}-label`;
+            element.htmlFor = `${prefix}-${field}`;
+          }
+          for (const element of controls.querySelectorAll('input, select')) {
+            element.id = `${prefix}-${element.name}`;
+          }
+          coordinateForm.prepend(controls);
+          const presetSelect = coordinateForm.elements.preset;
+          presetSelect.addEventListener('change', () => {
+            const preset = sensorsPresets[presetSelect.value];
+            if (preset) {
+              for (const [field, value] of Object.entries(preset)) {
+                coordinateForm.elements[field].value = value;
+              }
+            } else {
+              coordinateForm.elements.latitude.focus();
+              coordinateForm.elements.latitude.select();
+            }
+            updateCoordinateUle(coordinateForm);
+          });
+          coordinateForm.addEventListener('input', () => updateCoordinateUle(coordinateForm));
+          coordinateForm.addEventListener('submit', event => event.preventDefault());
+          document.getElementById(`${prefix}-open-search`).addEventListener('click', event => {
+            if (!event.currentTarget.href) event.preventDefault();
+          });
+          presetSelect.value = 'london';
+          presetSelect.dispatchEvent(new Event('change'));
+        }
+
+        canonicalInput.addEventListener('input', updateWUle);
+        form.addEventListener('submit', event => {
+          event.preventDefault();
+          updateWUle();
+          if (searchLink.href) window.open(searchLink.href, '_blank', 'noopener,noreferrer');
+        });
+        searchLink.addEventListener('click', event => {
+          if (!searchLink.href) event.preventDefault();
+        });
+        updateWUle();
+      })();
+    </script>
+  </body>
+</html>

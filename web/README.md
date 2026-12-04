@@ -5,6 +5,8 @@ https://smatei.github.io/google-adwords-preview-location/
 
 It is the UI layer over the latest Google Ads geotargets file enriched with UULE values: browse countries, search and filter locations by name or Criteria ID, copy the UULE parameter, and test it directly on Google Search.
 
+The standalone `/uule-formats/` guide explains the observed `w+`, `a+` and `j+` encodings with JavaScript, Java and Python examples. It is static HTML under `public/uule-formats/`, so its text is available without JavaScript.
+
 ## Local development
 
 ```bash
