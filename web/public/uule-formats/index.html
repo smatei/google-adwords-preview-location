@@ -44,8 +44,8 @@
       .generator { margin: 1.5rem 0; padding: 1.25rem; border: 1px solid #d7dce2; border-radius: .4rem; background: #fafbfc; }
       .generator label { display: block; margin: .75rem 0 .3rem; font-weight: 600; }
       .generator input, .generator select { width: 100%; padding: .55rem .65rem; border: 1px solid #aeb6bf; border-radius: .25rem; font: inherit; background: #fff; }
-      .generator #w-lookup { position: relative; display: grid; grid-template-columns: 1fr 1.5fr; gap: 1rem; align-items: start; }
-      @media (max-width: 650px) { .generator #w-lookup { grid-template-columns: 1fr; } }
+      .generator .lookup-grid { position: relative; display: grid; grid-template-columns: 1fr 1.5fr; gap: 1rem; align-items: start; }
+      @media (max-width: 650px) { .generator .lookup-grid { grid-template-columns: 1fr; } }
       .suggestions { position: absolute; z-index: 5; width: 100%; max-height: 16rem; overflow-y: auto; background: #fff; border: 1px solid #aeb6bf; border-radius: .25rem; box-shadow: 0 .25rem .5rem rgba(0,0,0,.12); }
       .suggestions button { display: block; width: 100%; padding: .45rem .65rem; border: 0; border-bottom: 1px solid #eef1f4; background: #fff; text-align: left; font: inherit; font-size: .9rem; cursor: pointer; }
       .suggestions button:last-child { border-bottom: 0; }
@@ -94,7 +94,7 @@
 
       <h1>Google UULE formats: w+, a+ and j+</h1>
       <p class="lead">Google uses several location encodings with the <code>UULE</code> cookie and the <code>uule</code> search parameter. This guide distinguishes the two observed <code>w+</code> variants and shows the text-based <code>a+</code> and JSON-based <code>j+</code> formats.</p>
-      <p><a href="#w">w+ location variants</a> &middot; <a href="#a">a+ coordinates</a> &middot; <a href="#j">j+ JSON</a>. Each section includes JavaScript, Java and Python examples.</p>
+      <p><a href="#w-opaque">w+ opaque key</a> &middot; <a href="#w">w+ canonical name</a> &middot; <a href="#a">a+ coordinates</a> &middot; <a href="#j">j+ JSON</a>. Each section includes JavaScript, Java and Python examples for the canonical and coordinate variants.</p>
 
       <aside class="note">
         <strong>These formats are reverse-engineered, not a documented public API.</strong> Field names, meanings and acceptance can change. Prefer the <code>w+</code> values produced by Google's Ad Preview Tool for Google Ads locations. Treat the descriptions below as observations, not a compatibility guarantee.
@@ -105,22 +105,68 @@
         <table>
           <thead><tr><th>Prefix / variant</th><th>Location input</th><th>Decoded representation</th><th>Observed use</th></tr></thead>
           <tbody>
-            <tr><td><code>w+</code><br />opaque location key</td><td>Google Ads geotarget identified by an opaque key</td><td>Binary protocol-buffer-like message; field <code>10</code> contains a location key, not readable canonical-name text</td><td>Returned by Google's Ad Preview Tool and collected by this project; used in Google Search URLs</td></tr>
-            <tr><td><code>w+</code><br />canonical name</td><td>Readable canonical name, for example <code>London,England,United Kingdom</code></td><td>Binary protocol-buffer-like message; field <code>4</code> contains the canonical-name text</td><td>Historical variant documented by Valentin Pletzer; accepted in the tested Google Search URLs</td></tr>
-            <tr><td><code>a+</code></td><td>Latitude, longitude, timestamp and radius</td><td>Text with <code>key:value</code> fields</td><td>Geolocation cookie; historically also accepted in URLs</td></tr>
-            <tr><td><code>j+</code></td><td>Coordinates and related fields in a positional array</td><td>JSON array</td><td>Observed in the <code>UULE</code> cookie after using Chrome DevTools Sensors</td></tr>
+            <tr><td>1. <code>w+</code><br />opaque location key</td><td>Google Ads geotarget identified by an opaque key</td><td>Binary protocol-buffer-like message; field <code>10</code> contains a location key, not readable canonical-name text</td><td>Returned by Google's Ad Preview Tool and collected by this project; used in Google Search URLs</td></tr>
+            <tr><td>2. <code>w+</code><br />canonical name</td><td>Readable canonical name, for example <code>London,England,United Kingdom</code></td><td>Binary protocol-buffer-like message; field <code>4</code> contains the canonical-name text</td><td>Historical variant documented by Valentin Pletzer; accepted in the tested Google Search URLs</td></tr>
+            <tr><td>3. <code>a+</code></td><td>Latitude, longitude, timestamp and radius</td><td>Text with <code>key:value</code> fields</td><td>Geolocation cookie; historically also accepted in URLs</td></tr>
+            <tr><td>4. <code>j+</code></td><td>Coordinates and related fields in a positional array</td><td>JSON array</td><td>Observed in the <code>UULE</code> cookie after using Chrome DevTools Sensors</td></tr>
           </tbody>
         </table>
       </div>
       <p>The leading character identifies the representation. The literal <code>+</code> separates it from the encoded payload. In the examples below, keep this separator as a literal <code>+</code> in the search URL and encode only the Base64 payload: <code>+</code> and <code>/</code> become <code>-</code> and <code>_</code>, while Base64 padding <code>=</code> becomes <code>%3D</code>. This matches Valentin's encoder.</p>
 
-      <h2 id="w">1. <code>w+</code>: opaque location keys and canonical names</h2>
-      <h3 id="w-opaque">The opaque-key variant returned by the Ad Preview Tool</h3>
-      <p>This is the variant collected by the <a href="/google-adwords-preview-location/">location directory</a>. For the Google Ads geotarget <code>1006886</code>, whose canonical name is <code>London,England,United Kingdom</code>, the Ad Preview Tool returned:</p>
+      <h2 id="w-opaque">1. <code>w+</code>: opaque location key</h2>
+      <h3 id="w-opaque-variant">The opaque-key variant returned by the Ad Preview Tool</h3>
+      <p>The Ad Preview Tool returns the <code>uule</code> as an opaque key. For the Google Ads geotarget <code>1006886</code> (<code>London,England,United Kingdom</code>), it returned:</p>
       <code class="value">w+CAIQIFISCXXeIa8LoNhHEZkq1d1aOpZS</code>
+      <p>Need another location? The <a href="/google-adwords-preview-location/">UULE generator</a> has the stored uule for every Google Ads geotarget.</p>
       <p>The URL-safe Base64 payload decodes to binary data. Its outer fields are <code>1: 2</code>, <code>2: 32</code>, and field <code>10</code> containing an opaque location key. The canonical-name text is not stored in this value:</p>
       <pre><code>08 02 10 20 52 12 09 75 de 21 af 0b a0 d8 47 11 99 2a d5 dd 5a 3a 96 52</code></pre>
       <p>The opaque-key variant appears to be the modern counterpart of the canonical-name variant below, much as the observed <code>j+</code> JSON cookie is the modern counterpart of text-based <code>a+</code>. This is an interpretation of observed values, not a confirmed Google migration or a guarantee that one variant has replaced the other.</p>
+      <section class="generator" aria-labelledby="k-generator-title">
+        <h3 id="k-generator-title">Try the opaque-key w+ encoding</h3>
+        <p>Select a preset location or choose <strong>Other&hellip;</strong> and search the official geotargets by country. The encoded UULE is the Ad Preview Tool value this project stores for the selected geotarget; the locale sets <code>hl</code> (language) and <code>gl</code> (country) in the generated search URL:</p>
+        <form id="k-form">
+          <label for="k-preset">Location preset</label>
+          <select id="k-preset" name="preset">
+            <option value="london">London</option>
+            <option value="berlin">Berlin</option>
+            <option value="mountain-view">Mountain View</option>
+            <option value="mumbai">Mumbai</option>
+            <option value="san-francisco">San Francisco</option>
+            <option value="sao-paulo">S&atilde;o Paulo</option>
+            <option value="tokyo">Tokyo</option>
+            <option value="">Other&hellip;</option>
+          </select>
+          <div id="k-lookup" class="lookup-grid">
+            <div>
+              <label for="k-country">Country</label>
+              <div class="country-combo">
+                <input id="k-country" placeholder="Type a country name or code" autocomplete="off" spellcheck="false" />
+                <ul id="k-country-suggestions" class="suggestions country-suggestions" role="listbox" hidden></ul>
+                <p id="k-country-no-results" class="no-results" hidden>No countries found</p>
+              </div>
+            </div>
+            <div>
+              <label for="k-location-search">Search location</label>
+              <input id="k-location-search" placeholder="e.g. Berlin" autocomplete="off" />
+              <div id="k-location-suggestions" class="suggestions" role="listbox" hidden></div>
+              <p class="hint">Type to search the official geotargets of the selected country. The selected location fills the Encoded UULE with its stored opaque key.</p>
+            </div>
+          </div>
+          <label for="k-locale">Locale (country-language)</label>
+          <input id="k-locale" name="locale" value="en-GB" placeholder="en-GB" autocomplete="off" spellcheck="false" pattern="[A-Za-z]{2,3}-[A-Za-z]{2}" required />
+          <p class="hint">Opaque keys cannot be constructed offline: the encoded UULE is the value returned by Google's Ad Preview Tool, collected by this project for every active geotarget.</p>
+          <label for="k-uule">Encoded UULE</label>
+          <input id="k-uule" type="text" readonly />
+          <label for="k-search-url">Google Search URL</label>
+          <input id="k-search-url" type="text" readonly />
+          <p><a id="k-open-search" href="https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=GB" target="_blank" rel="noopener noreferrer">Open pizza search for this location in a new tab</a></p>
+          <output id="k-status" aria-live="polite"></output>
+        </form>
+        <noscript><p>Enable JavaScript to use the generator. The explanation and code examples remain available without it.</p></noscript>
+      </section>
+
+      <h2 id="w">2. <code>w+</code>: canonical name</h2>
       <h3 id="w-canonical">The canonical-name variant</h3>
       <p>The older canonical-name encoding starts with the same field values <code>1: 2</code> and <code>2: 32</code>, but puts the readable canonical name in field <code>4</code> instead of an opaque key in field <code>10</code>. The generator below implements this variant, which is distinct from the Ad Preview Tool value for the same geotarget.</p>
       <p>This canonical-name approach was documented by <a href="https://valentin.app/uule.html" target="_blank" rel="noopener">Valentin Pletzer</a> alongside the <code>a+</code> format. It encodes the location as human-readable text, so the resulting UULE can be constructed without access to Google's internal location keys.</p>
@@ -331,7 +377,7 @@ print(url)</code></pre>
         <p class="hint">Preset values match Chrome DevTools Sensors. Timezone and accuracy are Sensors settings, not fields in the observed UULE payloads. Locale sets <code>hl</code> (language) and <code>gl</code> (country) in the generated search URL.</p>
       </template>
 
-      <h2 id="a">2. <code>a+</code>: text-based latitude and longitude</h2>
+      <h2 id="a">3. <code>a+</code>: text-based latitude and longitude</h2>
       <p>The <code>a+</code> format was documented by <a href="https://valentin.app/uule.html" target="_blank" rel="noopener">Valentin Pletzer</a> in connection with Google's geolocation cookie. After the prefix, standard Base64 encodes a readable text payload:</p>
       <pre><code>role:1
 producer:12
@@ -494,7 +540,7 @@ print(url)</code></pre>
       </section>
       <noscript><p>All language examples (JavaScript, Java and Python) are shown because JavaScript is disabled.</p></noscript>
 
-      <h2 id="j">3. <code>j+</code>: a JSON array</h2>
+      <h2 id="j">4. <code>j+</code>: a JSON array</h2>
       <p>A newer value observed in Chrome's <code>UULE</code> cookie after setting London in DevTools Sensors starts with <code>j+</code>:</p>
       <code class="value">j+WzEsMTIsMTc5NjM5MTk0NDcxMDAwMCxudWxsLFs1MTUwNzM1MTAsLTEyNzc1ODBdLG51bGwsOTMwMDAsbnVsbCw2XQ==</code>
       <figure>
@@ -1233,6 +1279,235 @@ console.log(url);</code></pre>
         });
         presetSelect.value = 'london';
         presetSelect.dispatchEvent(new Event('change'));
+
+        // Opaque-key generator (section 1): the Encoded UULE is the Ad
+        // Preview Tool value this project stores for the selected geotarget.
+        const kPresetSelect = document.getElementById('k-preset');
+        const kCountryInput = document.getElementById('k-country');
+        const kSearchInput = document.getElementById('k-location-search');
+        const kSuggestions = document.getElementById('k-location-suggestions');
+        const kCountrySuggestions = document.getElementById('k-country-suggestions');
+        const kCountryNoResults = document.getElementById('k-country-no-results');
+        const kLocaleInput = document.getElementById('k-locale');
+        const kUuleInput = document.getElementById('k-uule');
+        const kUrlInput = document.getElementById('k-search-url');
+        const kSearchLink = document.getElementById('k-open-search');
+        const kStatus = document.getElementById('k-status');
+        const kPresets = {
+          london: { uule: 'w+CAIQIFISCXXeIa8LoNhHEZkq1d1aOpZS', locale: 'en-GB', country: 'GB - United Kingdom', name: 'London,England,United Kingdom' },
+          berlin: { uule: 'w+CAIQIFISCQFZAz83TqhHEXA7XltGICEE', locale: 'de-DE', country: 'DE - Germany', name: 'Berlin,Berlin,Germany' },
+          'mountain-view': { uule: 'w+CAIQIFISCYkB7FtJt4-AEZuva0ZK1Bd8', locale: 'en-US', country: 'US - United States', name: 'Mountain View,Santa Clara County,California,United States' },
+          mumbai: { uule: 'w+CAIQIFISCcHtRGYwxuc7EWmMZI2P7aRd', locale: 'mr-IN', country: 'IN - India', name: 'Mumbai,Maharashtra,India' },
+          'san-francisco': { uule: 'w+CAIQIFISCSEAaQBtmoWAEf-tdvBnE1BK', locale: 'en-US', country: 'US - United States', name: 'San Francisco,California,United States' },
+          'sao-paulo': { uule: 'w+CAIQIFISCdFhpIOBRM6UEa5bM_8IS6mb', locale: 'pt-BR', country: 'BR - Brazil', name: 'Sao Paulo,State of Sao Paulo,Brazil' },
+          tokyo: { uule: 'w+CAIQIFISCV0jKHaFixhgESC1ogn3rtjN', locale: 'ja-JP', country: 'JP - Japan', name: 'Tokyo,Tokyo,Japan' },
+        };
+        let kAbort = null;
+
+        function hideKSuggestions() {
+          kSuggestions.hidden = true;
+          kSuggestions.innerHTML = '';
+        }
+
+        function hideKCountrySuggestions() {
+          kCountrySuggestions.hidden = true;
+          kCountrySuggestions.innerHTML = '';
+          kCountryNoResults.hidden = true;
+        }
+
+        async function kCountryForInput() {
+          const value = kCountryInput.value.trim();
+          if (!value) return null;
+          const index = await countriesIndexCache;
+          if (!index) return null;
+          return index.countries.find(c =>
+            `${c.code} - ${c.name}`.toLowerCase() === value.toLowerCase() ||
+            c.code.toLowerCase() === value.toLowerCase() ||
+            c.name.toLowerCase() === value.toLowerCase()) || null;
+        }
+
+        async function kSearchLocations() {
+          const country = await kCountryForInput();
+          hideKSuggestions();
+          if (!country) return;
+          const query = kSearchInput.value.trim();
+          if (query.length < 2) return;
+          if (kAbort) kAbort.abort();
+          kAbort = new AbortController();
+          const signal = kAbort.signal;
+          try {
+            const rows = await fetchCountryData(country.code);
+            if (signal.aborted) return;
+            renderKSuggestions(rows, query, country.code);
+          } catch (error) {
+            if (!signal.aborted) {
+              kStatus.textContent = error.message;
+              kStatus.className = 'error';
+            }
+          }
+        }
+
+        function renderKSuggestions(rows, query, code) {
+          kSuggestions.innerHTML = '';
+          const needle = query.toLowerCase();
+          const exact = [];
+          const prefix = [];
+          const contains = [];
+          for (const row of rows) {
+            if (!row[6]) continue;
+            const name = String(row[1]).toLowerCase();
+            const canonical = String(row[2]).toLowerCase();
+            if (name === needle) exact.push(row);
+            else if (name.startsWith(needle) || canonical.startsWith(needle)) prefix.push(row);
+            else if (name.includes(needle) || canonical.includes(needle)) contains.push(row);
+          }
+          const matches = [...exact, ...prefix, ...contains].slice(0, 12);
+          if (!matches.length) {
+            hideKSuggestions();
+            return;
+          }
+          for (const row of matches) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.setAttribute('role', 'option');
+            button.dataset.uule = row[6];
+            button.dataset.code = code;
+            button.textContent = row[1];
+            const meta = document.createElement('span');
+            meta.className = 'suggestion-meta';
+            meta.textContent = ` - ${row[2]} (${row[4]})`;
+            button.append(meta);
+            kSuggestions.append(button);
+          }
+          kSuggestions.hidden = false;
+        }
+
+        function updateKUle() {
+          const uule = kUuleInput.value.trim();
+          if (!uule) {
+            kUrlInput.value = '';
+            kSearchLink.removeAttribute('href');
+            kSearchLink.setAttribute('aria-disabled', 'true');
+            kStatus.textContent = 'Select a location or preset to use its stored opaque key.';
+            kStatus.className = 'error';
+            return;
+          }
+          kStatus.textContent = '';
+          kStatus.className = '';
+          const localeParts = /^([A-Za-z]{2,3})-([A-Za-z]{2})$/.exec(kLocaleInput.value.trim()) || ['', 'en', 'GB'];
+          kUuleInput.value = uule;
+          kUrlInput.value = `https://www.google.com/search?q=pizza&hl=${localeParts[1]}&gl=${localeParts[2].toUpperCase()}&uule=${uule}`;
+          kSearchLink.setAttribute('aria-disabled', 'false');
+          kSearchLink.href = kUrlInput.value;
+        }
+
+        kSearchInput.addEventListener('input', () => {
+          kSearchInput._debounce = kSearchInput._debounce || {};
+          clearTimeout(kSearchInput._debounce.search);
+          kSearchInput._debounce.search = setTimeout(kSearchLocations, 200);
+        });
+        kSearchInput.addEventListener('keydown', event => {
+          if (event.key === 'Escape') hideKSuggestions();
+        });
+        kSuggestions.addEventListener('click', event => {
+          const option = event.target.closest('button[role="option"]');
+          if (!option || !option.dataset.uule) return;
+          kUuleInput.value = option.dataset.uule;
+          const code = option.dataset.code || 'GB';
+          kLocaleInput.value = `${primaryLanguageFor(code)}-${code}`;
+          hideKSuggestions();
+          updateKUle();
+        });
+
+        function kSelectCountry(country) {
+          kCountryInput.value = `${country.code} - ${country.name}`;
+          hideKCountrySuggestions();
+          hideKSuggestions();
+          if (kPresetSelect.value) {
+            kPresetSelect.value = '';
+            kUuleInput.value = '';
+          }
+          kLocaleInput.value = `${primaryLanguageFor(country.code)}-${country.code}`;
+          updateKUle();
+        }
+
+        function renderKCountrySuggestions(query) {
+          kCountrySuggestions.innerHTML = '';
+          const q = query.toLowerCase();
+          const matches = countriesList.filter(country =>
+            country.code.toLowerCase() === q ||
+            country.name.toLowerCase().startsWith(q) ||
+            `${country.code} - ${country.name}`.toLowerCase().startsWith(q) ||
+            country.name.toLowerCase().includes(q)
+          ).slice(0, 40);
+          if (!matches.length) {
+            kCountrySuggestions.hidden = true;
+            kCountryNoResults.hidden = false;
+            return;
+          }
+          kCountryNoResults.hidden = true;
+          for (const country of matches) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.setAttribute('role', 'option');
+            button.textContent = `${country.code} - ${country.name}`;
+            const meta = document.createElement('span');
+            meta.className = 'suggestion-meta';
+            meta.textContent = `(${country.count})`;
+            button.append(meta);
+            button.addEventListener('mousedown', event => {
+              event.preventDefault();
+              kSelectCountry(country);
+            });
+            kCountrySuggestions.append(button);
+          }
+          kCountrySuggestions.hidden = false;
+        }
+
+        kCountryInput.addEventListener('focus', () => {
+          if (countriesList.length) renderKCountrySuggestions(kCountryInput.value.trim());
+        });
+        kCountryInput.addEventListener('input', () => {
+          if (!countriesList.length) {
+            hideKCountrySuggestions();
+            return;
+          }
+          renderKCountrySuggestions(kCountryInput.value.trim());
+          if (kPresetSelect.value) {
+            kPresetSelect.value = '';
+            kSearchInput.value = '';
+            kUuleInput.value = '';
+            const cc = kCountryInput.value.match(/^([A-Za-z]{2})\b/)?.[1] || 'GB';
+            kLocaleInput.value = `${primaryLanguageFor(cc)}-${cc}`;
+            updateKUle();
+          }
+        });
+        kCountryInput.addEventListener('keydown', event => {
+          if (event.key === 'Escape') hideKCountrySuggestions();
+        });
+        document.addEventListener('click', event => {
+          if (!kCountrySuggestions.contains(event.target) && event.target !== kCountryInput) hideKCountrySuggestions();
+        });
+
+        kPresetSelect.addEventListener('change', () => {
+          const preset = kPresets[kPresetSelect.value];
+          kCountryInput.value = preset ? preset.country : '';
+          if (preset) {
+            kSearchInput.value = preset.name;
+            kUuleInput.value = preset.uule;
+            kLocaleInput.value = preset.locale;
+            hideKSuggestions();
+            updateKUle();
+          } else {
+            kSearchInput.value = '';
+            kUuleInput.value = '';
+            updateKUle();
+            kSearchInput.focus();
+          }
+        });
+        kLocaleInput.addEventListener('input', updateKUle);
+        kPresetSelect.value = 'london';
+        kPresetSelect.dispatchEvent(new Event('change'));
       })();
     </script>
   </body>
