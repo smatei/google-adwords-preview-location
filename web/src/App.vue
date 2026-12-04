@@ -255,6 +255,15 @@ function countryLabel(c) {
   return c.name ? `${c.code} - ${c.name}` : c.code
 }
 
+function isNavActive(key) {
+  const path = window.location.pathname
+  const base = baseUrl || ''
+  const rest = path.startsWith(base) ? path.slice(base.length) : path
+  if (key === 'home') return rest === '' || rest === '/'
+  if (key === 'countries') return rest.startsWith('/countries') || rest.startsWith('/country/')
+  return false
+}
+
 function countryHref(c) {
   return `${baseUrl}/country/${c.code.toLowerCase()}/`
 }
@@ -267,8 +276,24 @@ function uule(row) {
   return row[6] || ''
 }
 
+const primaryLanguages = {
+  GB: 'en', IE: 'en', US: 'en', CA: 'en', AU: 'en', NZ: 'en', IN: 'hi',
+  DE: 'de', AT: 'de', CH: 'de', FR: 'fr', ES: 'es', MX: 'es', AR: 'es',
+  CO: 'es', CL: 'es', PE: 'es', BR: 'pt', PT: 'pt', IT: 'it', NL: 'nl',
+  BE: 'nl', SE: 'sv', NO: 'no', DK: 'da', FI: 'fi', PL: 'pl', CZ: 'cs',
+  SK: 'sk', HU: 'hu', RO: 'ro', GR: 'el', TR: 'tr', RU: 'ru', UA: 'uk',
+  BG: 'bg', RS: 'sr', HR: 'hr', SI: 'sl', JP: 'ja', KR: 'ko', CN: 'zh',
+  ID: 'id', VN: 'vi', TH: 'th', PH: 'en', MY: 'ms', SA: 'ar', AE: 'ar',
+  EG: 'ar', IL: 'he', ZA: 'en', NG: 'en', KE: 'en', BD: 'bn', PK: 'ur',
+}
+
+function defaultLanguageFor(cc) {
+  return primaryLanguages[cc?.toUpperCase()] || 'en'
+}
+
 function testUrl(row) {
-  return `https://www.google.com/search?q=pizza&uule=${uule(row)}`
+  const cc = (selectedCountry.value || 'US').toLowerCase()
+  return `https://www.google.com/search?q=pizza&hl=${defaultLanguageFor(cc)}&gl=${cc}&uule=${uule(row)}`
 }
 
 async function copyUule(row) {
@@ -383,7 +408,7 @@ function variantFor(code) {
 }
 
 function aboutExampleUrl(example, cc) {
-  return `https://www.google.com/search?q=restaurants&uule=${example[6]}&gl=${cc}&hl=en`
+  return `https://www.google.com/search?q=restaurants&uule=${example[6]}&gl=${cc}&hl=${defaultLanguageFor(cc)}`
 }
 
 </script>
@@ -391,15 +416,13 @@ function aboutExampleUrl(example, cc) {
 <template>
   <main>
     <nav class="top-nav" v-if="index">
-      <a :href="homeHref()">Home</a>
-      <span class="sep">&middot;</span>
-      <a :href="allCountriesHref()">All countries</a>
-      <span class="sep">&middot;</span>
+      <a :href="homeHref()" class="brand" :class="{ active: isNavActive('home') }">Home</a>
+      <a :href="allCountriesHref()" :class="{ active: isNavActive('countries') }">All countries</a>
       <a :href="uuleFormatsHref()">UULE formats</a>
-      <span class="sep">&middot;</span>
-      <a :href="csvSourceHref()" target="_blank" rel="noopener">Source: {{ index.source }}</a>
-      <span class="sep">&middot;</span>
-      <a :href="csvRawHref()" target="_blank" rel="noopener">raw</a>
+      <a href="https://github.com/smatei/google-adwords-preview-location" target="_blank" rel="noopener">GitHub</a>
+      <span class="spacer"></span>
+      <a :href="csvSourceHref()" target="_blank" rel="noopener" class="source-link">Source: {{ index.source }}</a>
+      <a :href="csvRawHref()" target="_blank" rel="noopener" class="source-link">raw ↗</a>
     </nav>
 
     <div v-if="!index">Loading data...</div>
@@ -667,21 +690,58 @@ main {
 }
 
 .top-nav {
-  margin-bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1.25rem;
+  padding: 0.55rem 0.75rem;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+  border: 1px solid #dde3ea;
+  border-radius: 0.65rem;
+  font-size: 0.95rem;
 }
 
 .top-nav a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #e3e8ee;
+  color: #24292f;
+  font-weight: 500;
   text-decoration: none;
-  color: #0066cc;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .top-nav a:hover {
-  text-decoration: underline;
+  background: #eaf3ff;
+  border-color: #bcd7f7;
+  color: #0b57d0;
+  text-decoration: none;
 }
 
-.sep {
-  margin: 0 0.5rem;
-  color: #666;
+.top-nav a.active {
+  background: #e8f0fe;
+  border-color: #c2d9fb;
+  color: #0b57d0;
+  font-weight: 600;
+}
+
+.top-nav a.brand {
+  font-weight: 700;
+  border-color: #d7dce2;
+}
+
+.top-nav a.source-link {
+  color: #57606a;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.top-nav .spacer {
+  flex: 1 1 auto;
 }
 
 .controls {

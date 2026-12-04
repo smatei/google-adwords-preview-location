@@ -22,10 +22,37 @@
       * { box-sizing: border-box; }
       body { margin: 0; color: #202124; background: #fff; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.65; }
       main { max-width: 1040px; margin: 0 auto; padding: 1rem 1.25rem 3rem; }
-      nav.top-nav { margin-bottom: 2rem; }
+      nav.top-nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .4rem;
+        margin-bottom: 2rem;
+        padding: .55rem .75rem;
+        background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+        border: 1px solid #dde3ea;
+        border-radius: .65rem;
+        font-size: .95rem;
+      }
       a { color: #0066cc; text-decoration: none; }
       a:hover { text-decoration: underline; }
-      .sep { margin: 0 .5rem; color: #666; }
+      nav.top-nav a {
+        display: inline-flex;
+        align-items: center;
+        padding: .28rem .75rem;
+        border-radius: 999px;
+        background: #fff;
+        border: 1px solid #e3e8ee;
+        color: #24292f;
+        font-weight: 500;
+        transition: background .15s ease, border-color .15s ease, color .15s ease;
+      }
+      nav.top-nav a:hover { text-decoration: none; background: #eaf3ff; border-color: #bcd7f7; color: #0b57d0; }
+      nav.top-nav a[aria-current="page"] { background: #e8f0fe; border-color: #c2d9fb; color: #0b57d0; font-weight: 600; }
+      nav.top-nav a.brand { font-weight: 700; border-color: #d7dce2; }
+      nav.top-nav a.source-link { color: #57606a; font-size: .85rem; font-weight: 400; }
+      nav.top-nav .spacer { flex: 1 1 auto; }
+      .sep { display: none; }
       h1 { line-height: 1.2; margin-bottom: .5rem; }
       h2 { margin-top: 2.5rem; padding-top: .5rem; scroll-margin-top: 1rem; }
       h3 { margin-top: 1.75rem; scroll-margin-top: 1rem; }
@@ -83,13 +110,13 @@
   <body>
     <main>
       <nav class="top-nav" aria-label="Main navigation">
-        <a href="/google-adwords-preview-location/">Home</a>
-        <span class="sep">&middot;</span>
+        <a href="/google-adwords-preview-location/" class="brand">Home</a>
         <a href="/google-adwords-preview-location/countries/">All countries</a>
-        <span class="sep">&middot;</span>
         <a href="/google-adwords-preview-location/uule-formats/" aria-current="page">UULE formats</a>
-        <span class="sep">&middot;</span>
         <a href="https://github.com/smatei/google-adwords-preview-location" target="_blank" rel="noopener">GitHub</a>
+        <span class="spacer"></span>
+        <a id="guide-source-link" class="source-link" href="https://github.com/smatei/google-adwords-preview-location" target="_blank" rel="noopener">Source: geotargets CSV</a>
+        <a id="guide-raw-link" class="source-link" href="https://github.com/smatei/google-adwords-preview-location" target="_blank" rel="noopener">raw ↗</a>
       </nav>
 
       <h1>Google UULE formats: w+, a+ and j+</h1>
@@ -1107,6 +1134,14 @@ console.log(url);</code></pre>
 
         countriesIndexCache.then(index => {
           if (!index) return;
+          if (index.source) {
+            const csv = `https://github.com/smatei/google-adwords-preview-location/blob/main/${index.source}`;
+            const raw = `https://raw.githubusercontent.com/smatei/google-adwords-preview-location/refs/heads/main/${index.source}`;
+            const sourceLinkEl = document.getElementById('guide-source-link');
+            const rawLinkEl = document.getElementById('guide-raw-link');
+            if (sourceLinkEl) { sourceLinkEl.textContent = `Source: ${index.source}`; sourceLinkEl.href = csv; }
+            if (rawLinkEl) rawLinkEl.href = raw;
+          }
           if (!lookupCountryInput.value) renderCountrySuggestions('');
         });
 
