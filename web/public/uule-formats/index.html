@@ -44,6 +44,18 @@
       .generator { margin: 1.5rem 0; padding: 1.25rem; border: 1px solid #d7dce2; border-radius: .4rem; background: #fafbfc; }
       .generator label { display: block; margin: .75rem 0 .3rem; font-weight: 600; }
       .generator input, .generator select { width: 100%; padding: .55rem .65rem; border: 1px solid #aeb6bf; border-radius: .25rem; font: inherit; background: #fff; }
+      .generator #w-lookup { position: relative; display: grid; grid-template-columns: 1fr 1.5fr; gap: 1rem; align-items: start; }
+      @media (max-width: 650px) { .generator #w-lookup { grid-template-columns: 1fr; } }
+      .suggestions { position: absolute; z-index: 5; width: 100%; max-height: 16rem; overflow-y: auto; background: #fff; border: 1px solid #aeb6bf; border-radius: .25rem; box-shadow: 0 .25rem .5rem rgba(0,0,0,.12); }
+      .suggestions button { display: block; width: 100%; padding: .45rem .65rem; border: 0; border-bottom: 1px solid #eef1f4; background: #fff; text-align: left; font: inherit; font-size: .9rem; cursor: pointer; }
+      .suggestions button:last-child { border-bottom: 0; }
+      .suggestions button:hover, .suggestions button:focus, .suggestions button[aria-selected="true"] { background: #f0f6fc; }
+      .suggestions .suggestion-meta { color: #57606a; font-size: .8rem; }
+      .country-combo { position: relative; }
+      .country-suggestions { max-height: 14rem; overflow-y: auto; margin-top: .15rem; }
+      .country-suggestions button { display: flex; justify-content: space-between; gap: .75rem; }
+      .country-suggestions .suggestion-meta { text-align: right; white-space: nowrap; }
+      .no-results { margin: .25rem 0 0; color: #666; font-size: .9rem; }
       .generator input[readonly] { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .9rem; }
       .generator .hint { color: #666; font-size: .9rem; }
       .generator output { display: block; margin-top: .75rem; overflow-wrap: anywhere; }
@@ -123,10 +135,37 @@ console.log(search.href);</code></pre>
 
       <section class="generator" aria-labelledby="w-generator-title">
         <h3 id="w-generator-title">Try the canonical-name w+ encoding</h3>
-        <p>Enter the comma-separated canonical name. The initial value is London:</p>
+        <p>Select a preset location or choose <strong>Other…</strong> for a custom canonical name. The locale sets <code>hl</code> (language) and <code>gl</code> (country) in the generated search URL:</p>
         <form id="w-form">
-          <label for="w-canonical-name">Canonical name</label>
-          <input id="w-canonical-name" name="canonicalName" value="London,England,United Kingdom" placeholder="City,Region,Country" autocomplete="off" required />
+          <label for="w-preset">Location preset</label>
+          <select id="w-preset" name="preset">
+            <option value="london">London</option>
+            <option value="berlin">Berlin</option>
+            <option value="mountain-view">Mountain View</option>
+            <option value="mumbai">Mumbai</option>
+            <option value="san-francisco">San Francisco</option>
+            <option value="sao-paulo">S&atilde;o Paulo</option>
+            <option value="tokyo">Tokyo</option>
+            <option value="">Other&hellip;</option>
+          </select>
+          <div id="w-lookup" class="lookup-grid">
+            <div>
+              <label for="w-country">Country</label>
+              <div class="country-combo">
+                <input id="w-country" placeholder="Type a country name or code" autocomplete="off" spellcheck="false" />
+                <ul id="w-country-suggestions" class="suggestions country-suggestions" role="listbox" hidden></ul>
+                <p id="w-country-no-results" class="no-results" hidden>No countries found</p>
+              </div>
+            </div>
+            <div>
+              <label for="w-location-search">Search location / Canonical name</label>
+              <input id="w-location-search" placeholder="e.g. Berlin" autocomplete="off" required />
+              <div id="w-location-suggestions" class="suggestions" role="listbox" hidden></div>
+              <p class="hint">Type to search the official geotargets of the selected country, or enter a custom comma-separated canonical name. The selected location fills the field; both it and the locale stay editable.</p>
+            </div>
+          </div>
+          <label for="w-locale">Locale (country-language)</label>
+          <input id="w-locale" name="locale" value="en-GB" placeholder="en-GB" autocomplete="off" spellcheck="false" pattern="[A-Za-z]{2,3}-[A-Za-z]{2}" required />
           <p class="hint">Uses the same protocol-buffer fields as Valentin's encoder: <code>role=2</code>, <code>producer=32</code> and <code>canonical_name</code> in field <code>4</code>. The payload keeps Base64 padding; the URL has a literal <code>w+</code> prefix. Values for some locations use opaque keys instead.</p>
           <label for="w-uule">Encoded UULE</label>
           <input id="w-uule" type="text" readonly />
@@ -738,11 +777,13 @@ console.log(url);</code></pre>
         });
 
         const form = document.getElementById('w-form');
-        const canonicalInput = document.getElementById('w-canonical-name');
+        const canonicalInput = document.getElementById('w-location-search');
         const uuleInput = document.getElementById('w-uule');
         const urlInput = document.getElementById('w-search-url');
         const searchLink = document.getElementById('w-open-search');
         const status = document.getElementById('w-status');
+        const presetSelect = document.getElementById('w-preset');
+        const localeInput = document.getElementById('w-locale');
 
         function encodeLength(value) {
           const bytes = [];
@@ -764,6 +805,265 @@ console.log(url);</code></pre>
           return 'w+' + encodeURIComponent(base64);
         }
 
+        const wPresets = {
+          london: { canonicalName: 'London,England,United Kingdom', locale: 'en-GB', country: 'GB - United Kingdom' },
+          berlin: { canonicalName: 'Berlin,Berlin,Germany', locale: 'de-DE', country: 'DE - Germany' },
+          'mountain-view': { canonicalName: 'Mountain View,Santa Clara County,California,United States', locale: 'en-US', country: 'US - United States' },
+          mumbai: { canonicalName: 'Mumbai,Maharashtra,India', locale: 'mr-IN', country: 'IN - India' },
+          'san-francisco': { canonicalName: 'San Francisco,California,United States', locale: 'en-US', country: 'US - United States' },
+          'sao-paulo': { canonicalName: 'Sao Paulo,State of Sao Paulo,Brazil', locale: 'pt-BR', country: 'BR - Brazil' },
+          tokyo: { canonicalName: 'Tokyo,Tokyo,Japan', locale: 'ja-JP', country: 'JP - Japan' },
+        };
+
+        const primaryLanguages = {
+          GB: 'en', IE: 'en', US: 'en', CA: 'en', AU: 'en', NZ: 'en', IN: 'hi',
+          DE: 'de', AT: 'de', CH: 'de', FR: 'fr', ES: 'es', MX: 'es', AR: 'es',
+          CO: 'es', CL: 'es', PE: 'es', BR: 'pt', PT: 'pt', IT: 'it', NL: 'nl',
+          BE: 'nl', SE: 'sv', NO: 'no', DK: 'da', FI: 'fi', PL: 'pl', CZ: 'cs',
+          SK: 'sk', HU: 'hu', RO: 'ro', GR: 'el', TR: 'tr', RU: 'ru', UA: 'uk',
+          BG: 'bg', RS: 'sr', HR: 'hr', SI: 'sl', JP: 'ja', KR: 'ko', CN: 'zh',
+          ID: 'id', VN: 'vi', TH: 'th', PH: 'en', MY: 'ms', SA: 'ar', AE: 'ar',
+          EG: 'ar', IL: 'he', ZA: 'en', NG: 'en', KE: 'en', BD: 'bn', PK: 'ur',
+        };
+
+        // Country/location lookup for the Other… option, backed by the same
+        // official geotargets data the location directory uses.
+        const lookupBox = document.getElementById('w-lookup');
+        const lookupCountryInput = document.getElementById('w-country');
+        const lookupSearchInput = document.getElementById('w-location-search');
+        const lookupSuggestions = document.getElementById('w-location-suggestions');
+        const lookupCountrySuggestions = document.getElementById('w-country-suggestions');
+        const lookupCountryNoResults = document.getElementById('w-country-no-results');
+        // The dev server (Vite, base /google-adwords-preview-location/) and the
+        // production page serve the data under different paths; try both.
+        const fromPath = window.location.pathname.replace(/uule-formats\/?$/, '');
+        const geoCandidates = [
+          fromPath,
+          fromPath === '/google-adwords-preview-location/' ? '' : '/google-adwords-preview-location/',
+        ];
+        let countriesList = [];
+        const countriesIndexCache = (async () => {
+          for (const base of geoCandidates) {
+            try {
+              const response = await fetch(`${base}data/index.json`);
+              if (!response.ok) continue;
+              const index = await response.json();
+              if (!index || !Array.isArray(index.countries)) continue;
+              countriesList = [...index.countries].sort((a, b) => b.count - a.count);
+              return index;
+            } catch { /* try the next candidate */ }
+          }
+          return null;
+        })();
+        const countryDataCache = new Map();
+        let lookupAbort = null;
+
+        function primaryLanguageFor(code) {
+          return primaryLanguages[code] || 'en';
+        }
+
+        function countryForInput() {
+          const value = lookupCountryInput.value.trim();
+          if (!value) return null;
+          return countriesIndexCache.then(countries => {
+            if (!countries) return null;
+            return countries.countries.find(c =>
+              `${c.code} - ${c.name}`.toLowerCase() === value.toLowerCase() ||
+              c.code.toLowerCase() === value.toLowerCase() ||
+              c.name.toLowerCase() === value.toLowerCase());
+          });
+        }
+
+        async function fetchCountryData(code) {
+          if (countryDataCache.has(code)) return countryDataCache.get(code);
+          let rows = null;
+          for (const base of geoCandidates) {
+            try {
+              const response = await fetch(`${base}data/${code}.json`);
+              if (!response.ok) continue;
+              rows = await response.json();
+              break;
+            } catch { /* try the next candidate */ }
+          }
+          if (!rows) throw new Error(`Could not load locations for ${code}.`);
+          countryDataCache.set(code, rows);
+          return rows;
+        }
+
+        function hideSuggestions() {
+          lookupSuggestions.hidden = true;
+          lookupSuggestions.innerHTML = '';
+        }
+
+        function renderSuggestions(rows, query, code) {
+          lookupSuggestions.innerHTML = '';
+          const renderCode = code;
+          const exact = [];
+          const prefix = [];
+          const contains = [];
+          const needle = query.toLowerCase();
+          for (const row of rows) {
+            const name = String(row[1]).toLowerCase();
+            const canonical = String(row[2]).toLowerCase();
+            if (name === needle) exact.push(row);
+            else if (name.startsWith(needle) || canonical.startsWith(needle)) prefix.push(row);
+            else if (name.includes(needle) || canonical.includes(needle)) contains.push(row);
+          }
+          const matches = [...exact, ...prefix, ...contains].slice(0, 12);
+          if (!matches.length) {
+            hideSuggestions();
+            return;
+          }
+          for (const row of matches) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.setAttribute('role', 'option');
+            button.dataset.canonical = row[2];
+            button.dataset.code = renderCode;
+            button.textContent = row[1];
+            const meta = document.createElement('span');
+            meta.className = 'suggestion-meta';
+            meta.textContent = ` - ${row[2]} (${row[4]})`;
+            button.append(meta);
+            lookupSuggestions.append(button);
+          }
+          lookupSuggestions.hidden = false;
+        }
+
+        async function searchLocations() {
+          const country = await countryForInput();
+          hideSuggestions();
+          if (!country) return;
+          const query = lookupSearchInput.value.trim();
+          if (query.length < 2) return;
+          if (lookupAbort) lookupAbort.abort();
+          lookupAbort = new AbortController();
+          const signal = lookupAbort.signal;
+          try {
+            const rows = await fetchCountryData(country.code);
+            if (signal.aborted) return;
+            renderSuggestions(rows, query, country.code);
+          } catch (error) {
+            if (!signal.aborted) {
+              status.textContent = error.message;
+              status.className = 'error';
+            }
+          }
+        }
+
+        lookupSearchInput.addEventListener('input', () => {
+          lookupSearchInput._debounce = lookupSearchInput._debounce || {};
+          clearTimeout(lookupSearchInput._debounce.search);
+          lookupSearchInput._debounce.search = setTimeout(searchLocations, 200);
+        });
+        lookupSearchInput.addEventListener('keydown', event => {
+          if (event.key === 'Escape') hideSuggestions();
+        });
+        document.addEventListener('click', event => {
+          if (!lookupSuggestions.contains(event.target) && event.target !== lookupSearchInput) hideSuggestions();
+        });
+        lookupSuggestions.addEventListener('click', event => {
+          const option = event.target.closest('button[role="option"]');
+          if (!option || !option.dataset.canonical) return;
+          const code = option.dataset.code || 'GB';
+          canonicalInput.value = option.dataset.canonical;
+          localeInput.value = `${primaryLanguageFor(code)}-${code}`;
+          hideSuggestions();
+          updateWUle();
+        });
+        function hideCountrySuggestions() {
+          lookupCountrySuggestions.hidden = true;
+          lookupCountrySuggestions.innerHTML = '';
+          lookupCountryNoResults.hidden = true;
+        }
+
+        function countryMatches(country, query) {
+          const q = query.toLowerCase();
+          return (
+            country.code.toLowerCase() === q ||
+            country.name.toLowerCase().startsWith(q) ||
+            `${country.code} - ${country.name}`.toLowerCase().startsWith(q) ||
+            country.name.toLowerCase().includes(q)
+          );
+        }
+
+        function selectCountry(country) {
+          lookupCountryInput.value = `${country.code} - ${country.name}`;
+          hideCountrySuggestions();
+          hideSuggestions();
+          if (presetSelect.value) {
+            presetSelect.value = '';
+            canonicalInput.value = '';
+          }
+          localeInput.value = `${primaryLanguageFor(country.code)}-${country.code}`;
+          updateWUle();
+        }
+
+        function renderCountrySuggestions(query) {
+          lookupCountrySuggestions.innerHTML = '';
+          const matches = countriesList.filter(country => countryMatches(country, query)).slice(0, 40);
+          if (!matches.length) {
+            lookupCountrySuggestions.hidden = true;
+            lookupCountryNoResults.hidden = false;
+            return;
+          }
+          lookupCountryNoResults.hidden = true;
+          for (const country of matches) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.setAttribute('role', 'option');
+            button.textContent = `${country.code} - ${country.name}`;
+            const meta = document.createElement('span');
+            meta.className = 'suggestion-meta';
+            meta.textContent = `(${country.count})`;
+            button.append(meta);
+            button.addEventListener('mousedown', event => {
+              event.preventDefault();
+              selectCountry(country);
+            });
+            lookupCountrySuggestions.append(button);
+          }
+          lookupCountrySuggestions.hidden = false;
+        }
+
+        lookupCountryInput.addEventListener('mousedown', () => {
+          if (!countriesList.length) return;
+          renderCountrySuggestions('');
+        });
+
+        lookupCountryInput.addEventListener('input', () => {
+          if (!countriesList.length) {
+            hideCountrySuggestions();
+            return;
+          }
+          renderCountrySuggestions(lookupCountryInput.value.trim());
+          if (presetSelect.value) {
+            presetSelect.value = '';
+            canonicalInput.value = '';
+            const cc = lookupCountryInput.value.match(/^([A-Za-z]{2})\b/)?.[1] || 'GB';
+            localeInput.value = `${primaryLanguageFor(cc)}-${cc}`;
+            updateWUle();
+          }
+        });
+
+        lookupCountryInput.addEventListener('focus', () => {
+          if (!countriesList.length) return;
+          renderCountrySuggestions(lookupCountryInput.value.trim());
+        });
+
+        lookupCountryInput.addEventListener('keydown', event => {
+          if (event.key === 'Escape') hideCountrySuggestions();
+        });
+
+        document.addEventListener('click', event => {
+          if (!lookupCountrySuggestions.contains(event.target) && event.target !== lookupCountryInput) hideCountrySuggestions();
+        });
+
+        countriesIndexCache.then(index => {
+          if (!index) return;
+          if (!lookupCountryInput.value) renderCountrySuggestions('');
+        });
+
         function updateWUle() {
           const canonicalName = canonicalInput.value.trim();
           if (!canonicalName) {
@@ -776,8 +1076,9 @@ console.log(url);</code></pre>
             return;
           }
           try {
+            const localeParts = /^([A-Za-z]{2,3})-([A-Za-z]{2})$/.exec(localeInput.value.trim()) || ['', 'en', 'GB'];
             const uule = encodeWUle(canonicalName);
-            const url = 'https://www.google.com/search?q=pizza&hl=en&gl=GB&uule=' + uule;
+            const url = `https://www.google.com/search?q=pizza&hl=${localeParts[1]}&gl=${localeParts[2].toUpperCase()}&uule=${uule}`;
             uuleInput.value = uule;
             urlInput.value = url;
             searchLink.href = url;
@@ -909,7 +1210,19 @@ console.log(url);</code></pre>
           presetSelect.dispatchEvent(new Event('change'));
         }
 
-        canonicalInput.addEventListener('input', updateWUle);
+        presetSelect.addEventListener('change', () => {
+          const preset = wPresets[presetSelect.value];
+          lookupCountryInput.value = preset ? preset.country : '';
+          if (preset) {
+            canonicalInput.value = preset.canonicalName;
+            localeInput.value = preset.locale;
+          } else {
+            canonicalInput.focus();
+          }
+          hideSuggestions();
+          updateWUle();
+        });
+        localeInput.addEventListener('input', updateWUle);
         form.addEventListener('submit', event => {
           event.preventDefault();
           updateWUle();
@@ -918,7 +1231,8 @@ console.log(url);</code></pre>
         searchLink.addEventListener('click', event => {
           if (!searchLink.href) event.preventDefault();
         });
-        updateWUle();
+        presetSelect.value = 'london';
+        presetSelect.dispatchEvent(new Event('change'));
       })();
     </script>
   </body>
