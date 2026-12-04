@@ -619,10 +619,15 @@ function aboutExampleUrl(example, cc) {
       </template>
 
       <template v-else>
+        <a class="formats-callout" :href="uuleFormatsHref()">
+          <span class="formats-callout__label">Build a UULE yourself</span>
+          <span class="formats-callout__text">This page looks up the UULE for official Google Ads locations. Need one from raw coordinates or a canonical name instead? The UULE formats guide has interactive <code>w+</code>, <code>a+</code> and <code>j+</code> encoders, with copy-paste examples in JavaScript, Java and Python.</span>
+          <span class="formats-callout__cta">Open the UULE formats &amp; encoder guide &rarr;</span>
+        </a>
+
         <h2>What is the Google uule parameter?</h2>
         <p><code>uule</code> is a URL parameter that tells Google Search which location a query should be treated as coming from. Adding <code>&amp;uule=...</code> to a <code>google.com/search</code> URL shows the local results a person in that city, region or postal code would see, without a VPN or proxy in that place.</p>
         <p>This site lists the <code>uule</code> value for every location in the official Google Ads geotargets file: {{ fmt(index.total) }} locations in {{ fmt(index.countries.length) }} countries and territories.</p>
-        <p>Learn how the <code>w+</code>, coordinate-based <code>a+</code>, and JSON-based <code>j+</code> representations differ in the <a :href="uuleFormatsHref()">UULE formats guide</a>, with JavaScript, Java and Python examples.</p>
 
         <h2>Where the values come from</h2>
         <p>Google publishes the list of locations that advertisers can target as a CSV file. Each location has a <strong>Criteria ID</strong>, a name, a canonical name such as <code>Lujan,Buenos Aires Province,Argentina</code>, a parent location, a target type and a status.</p>
