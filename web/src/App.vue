@@ -103,7 +103,7 @@ function setDocumentTitle() {
     document.title = `Google UULE for ${name} - ${c?.count ?? ''} AdWords geotarget locations`.replace(/\s*-\s*$/, '')
     return
   }
-  document.title = 'Google UULE generator'
+  document.title = 'Free Google UULE Generator & Location Lookup'
 }
 
 function hideLoadingScreen() {
@@ -440,7 +440,7 @@ function aboutExampleUrl(example, cc) {
         Google UULE for {{ countryByCode(routeCountry).name }}
       </h1>
       <h1 v-else-if="parsePath().view === 'country'">Google UULE for {{ routeCountry }}</h1>
-      <h1 v-else>Google UULE generator</h1>
+      <h1 v-else>Free Google UULE Generator</h1>
 
       <p v-if="index">
         Source: {{ index.source }} | {{ index.total }} locations | {{ index.countries.length }} countries

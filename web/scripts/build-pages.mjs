@@ -295,14 +295,14 @@ function sitemapXml(urls) {
 }
 
 // Home page
-const homeTitle = 'Google UULE generator'
-const homeDescription = 'UULE parameters for Google Ads geotarget locations: cities, regions, postal codes and more. Free tool to preview Google search results from any location.'
+const homeTitle = 'Free Google UULE Generator & Location Lookup'
+const homeDescription = 'Free UULE generator and lookup for Google Ads locations. Find the uule parameter for any city, region or postal code and preview local Google results.'
 const homeCanonical = `${canonicalRoot}${basePath}/`
 const homeHtml = buildPage({
   title: homeTitle,
   description: homeDescription,
   canonical: homeCanonical,
-  countryHeading: 'Google UULE generator',
+  countryHeading: 'Free Google UULE Generator',
   about: buildHomeAbout(),
 })
 writeFileSync(indexHtmlPath, homeHtml, 'utf8')
