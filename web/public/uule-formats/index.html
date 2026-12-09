@@ -1407,6 +1407,7 @@ console.log(url);</code></pre>
             button.setAttribute('role', 'option');
             button.dataset.uule = row[6];
             button.dataset.code = code;
+            button.dataset.name = row[1];
             button.textContent = row[1];
             const meta = document.createElement('span');
             meta.className = 'suggestion-meta';
@@ -1447,6 +1448,8 @@ console.log(url);</code></pre>
         kSuggestions.addEventListener('click', event => {
           const option = event.target.closest('button[role="option"]');
           if (!option || !option.dataset.uule) return;
+          if (kPresetSelect.value) kPresetSelect.value = '';
+          kSearchInput.value = option.dataset.name || '';
           kUuleInput.value = option.dataset.uule;
           const code = option.dataset.code || 'GB';
           kLocaleInput.value = `${primaryLanguageFor(code)}-${code}`;
